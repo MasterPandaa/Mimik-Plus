@@ -2,8 +2,8 @@ meta:
   locale: zh-CN
 
 app:
-  name: Mimik
-  store_title: "Mimik：分步指南与教程"
+  name: Mimik-plus
+  store_title: "Mimik-plus：分步指南与教程"
   description: "将任何浏览器工作流录制成分步指南。可编辑、添加语音讲解，并导出为视频、PDF 或 DOCX。本地优先，开源透明。"
 
 common:
@@ -69,6 +69,9 @@ guidemeCompletion:
 
 recording:
   capturePaused: 捕获已暂停
+  pause: 暂停
+  resume: 继续
+  paused: 录制已暂停
   recording: "正在录制 · $1 个步骤"
   recordingPlural: "正在录制 · $1 个步骤"
   readyTitle: 已准备好捕获！
@@ -82,6 +85,9 @@ recording:
   minutesAgo: "$1 分钟前"
 
 settings:
+  uiLanguage: "界面显示语言"
+  uiLanguageDescription: "选择 Mimik-plus 扩展程序的界面显示语言。"
+  autoLanguage: "自动（系统/浏览器）"
   title: 设置
   aiDescriptions: AI 描述
   provider: 提供商
@@ -96,7 +102,7 @@ settings:
   hideKey: 隐藏密钥
   aiLanguage: 描述语言
   voiceNarration: 语音讲解
-  voiceUsingAiKey: "未设置语音密钥，因此 Mimik 会使用上方 AI 描述中的 OpenAI 密钥。"
+  voiceUsingAiKey: "未设置语音密钥，因此 Mimik-plus 会使用上方 AI 描述中的 OpenAI 密钥。"
   aiNoKey: "未设置 API 密钥，步骤将使用普通的规则描述。"
   voiceNoKey: "未设置 API 密钥，因此录制不会生成语音讲解。"
   microphone: 麦克风
@@ -105,12 +111,12 @@ settings:
   microphoneGrantAccess: 允许麦克风访问
   microphoneNone: 未找到麦克风。接入麦克风后会显示在这里。
   microphoneUnavailable: 不可用的麦克风
-  microphoneMissing: 你选择的麦克风当前不可用，Mimik 将使用系统默认设备。
+  microphoneMissing: 你选择的麦克风当前不可用，Mimik-plus 将使用系统默认设备。
   microphoneTest: 测试麦克风
   microphoneStatusAllowed: 已允许
   microphoneStatusBlocked: 已阻止
   microphoneStatusPending: 尚未允许
-  microphoneBlocked: 浏览器正在阻止 Mimik 使用麦克风。请从地址栏左侧图标打开网站设置，并将麦克风设为允许。
+  microphoneBlocked: 浏览器正在阻止 Mimik-plus 使用麦克风。请从地址栏左侧图标打开网站设置，并将麦克风设为允许。
   microphoneUnblockHow: 如何解除阻止？
   microphoneTestStop: 停止测试
   microphoneTestFailed: 无法打开该麦克风。请选择另一个后重试。
@@ -125,7 +131,7 @@ settings:
   footerLinePlaceholder: "例如：机密，仅供内部使用"
   footerPresetConfidential: "机密，仅供内部使用"
   footerPresetNoDistribute: "请勿分发"
-  attribution: '显示“Made with Mimik”'
+  attribution: '显示“Made with Mimik-plus”'
   saveSettings: 保存设置
   saved: 已保存
   validatingKey: "正在检查密钥..."
@@ -141,8 +147,8 @@ settings:
   smartBlur: 智能模糊
   privacyNotice: "你的密钥和音频只会发送给你选择的提供商。除此之外，没有任何内容会离开你的浏览器。"
   bugReport: "发现问题？在 GitHub 上报告"
-  starCtaTitle: "喜欢 Mimik 吗？"
-  starCtaMessage: 给 GitHub star 可以帮助更多人发现 Mimik，也会让我们更有动力！
+  starCtaTitle: "喜欢 Mimik-plus 吗？"
+  starCtaMessage: 给 GitHub star 可以帮助更多人发现 Mimik-plus，也会让我们更有动力！
   starOnGithub: 在 GitHub 上加星
   customProviders: 自定义提供商
   customProvidersHint: "以 opencode 风格连接任何兼容 OpenAI 的 API：自定义基础 URL、模型和请求头。"
@@ -456,7 +462,7 @@ exportMenu:
 
 onboarding:
   welcomeBadge: 欢迎
-  welcomeTitle: "你已成功安装 Mimik！"
+  welcomeTitle: "你已成功安装 Mimik-plus！"
   welcomeMessage: "只需几步即可开始自动捕获浏览器工作流并生成分步指南。无需账号，一切都保留在你的浏览器中。"
   getStarted: 开始使用
   stepOf: "第 $1 步，共 $2 步"
@@ -465,9 +471,9 @@ onboarding:
   aiGenerated: AI 生成
   aiGeneratedDescription: AI 生成的描述
   voiceTitle: 先说，再操作
-  voiceMessage: 先说出你将要做的事，然后执行操作。Mimik 会将你的语音讲解匹配到紧随其后的动作，因此顺序最重要。
+  voiceMessage: 先说出你将要做的事，然后执行操作。Mimik-plus 会将你的语音讲解匹配到紧随其后的动作，因此顺序最重要。
   voiceRecordHint: 语音讲解默认关闭，直到你主动开启。录制时使用侧边栏中的麦克风按钮，这样每份指南都可以单独选择。
-  voiceDataNotice: 你的音频会使用你自己的 API 密钥发送到这里选择的提供商。除此之外，Mimik 中没有任何内容会离开你的浏览器。
+  voiceDataNotice: 你的音频会使用你自己的 API 密钥发送到这里选择的提供商。除此之外，Mimik-plus 中没有任何内容会离开你的浏览器。
   voiceDemoLabel: 语音讲解如何落到步骤上
   voiceDemoSay: 你说
   voiceDemoQuote: "现在我要打开账单设置"
@@ -479,28 +485,28 @@ onboarding:
   screenshotPreview: 截图预览
   notEnabled: 未启用
   categoriesProtected: "已保护 $1 个类别"
-  pinTitle: 固定 Mimik
-  pinMessage: 将扩展固定到工具栏以便快速访问。点击 Chrome 中的拼图图标，然后固定 Mimik。
+  pinTitle: 固定 Mimik-plus
+  pinMessage: 将扩展固定到工具栏以便快速访问。点击 Chrome 中的拼图图标，然后固定 Mimik-plus。
   pinStep1Title: 点击拼图图标
   pinStep1Sub: 位于浏览器工具栏右上角
-  pinStep2Title: 找到 Mimik
+  pinStep2Title: 找到 Mimik-plus
   pinStep2Sub: 在扩展下拉菜单中
   pinStep3Title: 点击固定图标
-  pinStep3Sub: Mimik 会出现在工具栏中
-  pinScreenshotAlt: 固定 Mimik 扩展
+  pinStep3Sub: Mimik-plus 会出现在工具栏中
+  pinScreenshotAlt: 固定 Mimik-plus 扩展
   starTitle: 愿意给我们一个 star 吗？
-  starMessage: "Mimik 是免费开源的。star 是最简单的感谢方式，也能帮助更多人发现它。"
+  starMessage: "Mimik-plus 是免费开源的。star 是最简单的感谢方式，也能帮助更多人发现它。"
   starAction: 在 GitHub 上加星
   starLater: 稍后再说
   doneTitle: "全部设置完成！"
-  doneMessage: "Mimik 已准备好捕获你的工作流。点击扩展中的“开始捕获”来录制第一份指南。"
+  doneMessage: "Mimik-plus 已准备好捕获你的工作流。点击扩展中的“开始捕获”来录制第一份指南。"
   featureAutoCapture: 自动捕获
   featureAIAssist: AI 辅助
   featureVoice: 语音讲解
   featureAnnotate: 标注与遮盖
   featureExports: 随处导出
   featureSmartBlur: 智能模糊
-  openMimik: 打开 Mimik
+  openMimik: 打开 Mimik-plus
 
 steps:
   pressKey: "在 $2 上按 $1"
@@ -524,7 +530,7 @@ export:
   endLabel: "指南完成"
   stepsRange: "步骤 $1-$2，共 $3 步"
   stepOf: "第 $1 步，共 $2 步"
-  madeWith: "使用 Mimik 制作"
+  madeWith: "使用 Mimik-plus 制作"
   created: 创建时间
   source: 来源
   step: 步骤
@@ -566,22 +572,22 @@ voice:
 
 micPermission:
   title: 允许麦克风访问
-  checkingMessage: 正在检查 Mimik 是否已有麦克风访问权限...
-  promptingMessage: 浏览器正在请求权限。请选择允许，让 Mimik 在你捕获指南时录制语音讲解。此标签页会自动关闭。
+  checkingMessage: 正在检查 Mimik-plus 是否已有麦克风访问权限...
+  promptingMessage: 浏览器正在请求权限。请选择允许，让 Mimik-plus 在你捕获指南时录制语音讲解。此标签页会自动关闭。
   grantedTitle: 麦克风已就绪
   grantedMessage: 正在带你回到刚才的操作。
   deniedTitle: 麦克风访问被阻止
-  deniedMessage: 浏览器正在阻止 Mimik 使用麦克风，因此无法录制语音讲解。请从地址栏左侧图标打开网站设置，将麦克风设为允许，然后重试。即使没有麦克风，捕获指南仍可继续使用。
+  deniedMessage: 浏览器正在阻止 Mimik-plus 使用麦克风，因此无法录制语音讲解。请从地址栏左侧图标打开网站设置，将麦克风设为允许，然后重试。即使没有麦克风，捕获指南仍可继续使用。
   retry: 重试
-  privacy: 音频只会在录制期间保存在内存中，并会发送到你配置的转写提供商。Mimik 永远不会存储它。
+  privacy: 音频只会在录制期间保存在内存中，并会发送到你配置的转写提供商。Mimik-plus 永远不会存储它。
 
 aiStatus:
   rejected: "$1 拒绘了你的 API 密钥。"
   noCredits: "你的 $1 账户没有额度。"
-  rateLimited: "$1 正在限制 Mimik 的请求频率。"
+  rateLimited: "$1 正在限制 Mimik-plus 的请求频率。"
   modelInvalid: "$1 未向你的账户提供该模型。"
   quota: "该请求内容超出了模型上限。"
-  network: "Mimik 无法连接到 $1。"
+  network: "Mimik-plus 无法连接到 $1。"
   unknown: "$1 拒绘了该请求。"
   actionCheckKey: "请在设置中检查密钥。"
   actionAddCredits: "充值后再次检查密钥。"

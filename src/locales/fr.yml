@@ -2,8 +2,8 @@ meta:
   locale: fr
 
 app:
-  name: Mimik
-  store_title: "Mimik : guides pas-à-pas et tutoriels"
+  name: Mimik-plus
+  store_title: "Mimik-plus : guides pas-à-pas et tutoriels"
   description: "Enregistrez toute tâche du navigateur en guide pas-à-pas. Éditez, narrez à la voix, exportez en vidéo, PDF ou DOCX. Open source."
 
 common:
@@ -69,6 +69,9 @@ guidemeCompletion:
 
 recording:
   capturePaused: Capture en pause
+  pause: Mettre en pause
+  resume: Reprendre
+  paused: Enregistrement en pause
   recording: "Enregistrement \xB7 $1 étape"
   recordingPlural: "Enregistrement \xB7 $1 étapes"
   readyTitle: "Prêt à capturer !"
@@ -82,6 +85,9 @@ recording:
   minutesAgo: "Il y a $1min"
 
 settings:
+  uiLanguage: "Langue de l'interface"
+  uiLanguageDescription: "Choisissez la langue d'affichage pour l'extension Mimik-plus."
+  autoLanguage: "Automatique (Système / Navigateur)"
   title: "Paramètres"
   aiDescriptions: Descriptions IA
   provider: Fournisseur
@@ -96,7 +102,7 @@ settings:
   hideKey: Masquer la clé
   aiLanguage: Langue des descriptions
   voiceNarration: "Narration vocale"
-  voiceUsingAiKey: "Aucune clé vocale n'est définie : Mimik utilise la clé OpenAI des descriptions IA ci-dessus."
+  voiceUsingAiKey: "Aucune clé vocale n'est définie : Mimik-plus utilise la clé OpenAI des descriptions IA ci-dessus."
   aiNoKey: "Aucune clé API définie, les étapes utiliseront donc des descriptions simples basées sur des règles."
   voiceNoKey: "Aucune clé API n'est définie, vos enregistrements ne seront donc pas narrés."
   microphone: Microphone
@@ -105,12 +111,12 @@ settings:
   microphoneGrantAccess: "Autoriser l'accès au micro"
   microphoneNone: "Aucun micro n'a été trouvé. Branchez-en un et il apparaîtra ici."
   microphoneUnavailable: "Micro indisponible"
-  microphoneMissing: "Le micro que vous avez choisi n'est pas disponible pour le moment : Mimik utilisera celui par défaut du système."
+  microphoneMissing: "Le micro que vous avez choisi n'est pas disponible pour le moment : Mimik-plus utilisera celui par défaut du système."
   microphoneTest: "Tester le micro"
   microphoneStatusAllowed: Autorisé
   microphoneStatusBlocked: Bloqué
   microphoneStatusPending: Pas encore autorisé
-  microphoneBlocked: Votre navigateur bloque le micro pour Mimik. Ouvrez les paramètres du site depuis l'icône à gauche de la barre d'adresse et réglez Microphone sur Autoriser.
+  microphoneBlocked: Votre navigateur bloque le micro pour Mimik-plus. Ouvrez les paramètres du site depuis l'icône à gauche de la barre d'adresse et réglez Microphone sur Autoriser.
   microphoneUnblockHow: Comment le débloquer ?
   microphoneTestStop: "Arrêter le test"
   microphoneTestFailed: "Ce micro n'a pas pu être ouvert. Choisissez-en un autre et réessayez."
@@ -125,7 +131,7 @@ settings:
   footerLinePlaceholder: "p. ex. Confidentiel — usage interne"
   footerPresetConfidential: "Confidentiel — usage interne"
   footerPresetNoDistribute: "Ne pas diffuser"
-  attribution: 'Afficher « Made with Mimik »'
+  attribution: 'Afficher « Made with Mimik-plus »'
   saveSettings: "Enregistrer"
   saved: "Enregistré"
   validatingKey: "V\xE9rification de la cl\xE9\u2026"
@@ -140,8 +146,8 @@ settings:
   smartBlur: Flou intelligent
   privacyNotice: "Vos clés et votre audio ne vont qu'au fournisseur que vous choisissez. Rien d'autre ne quitte votre navigateur."
   bugReport: "Un bug ? Signalez-le sur GitHub"
-  starCtaTitle: "Vous aimez Mimik ?"
-  starCtaMessage: "Une étoile sur GitHub nous aide beaucoup et permet à d'autres de découvrir Mimik !"
+  starCtaTitle: "Vous aimez Mimik-plus ?"
+  starCtaMessage: "Une étoile sur GitHub nous aide beaucoup et permet à d'autres de découvrir Mimik-plus !"
   starOnGithub: "Donner une étoile sur GitHub"
   customProviders: "Fournisseurs personnalisés"
   customProvidersHint: "Connectez n'importe quelle API compatible OpenAI, façon opencode : votre propre URL de base, modèles et en-têtes."
@@ -455,7 +461,7 @@ exportMenu:
 
 onboarding:
   welcomeBadge: Bienvenue
-  welcomeTitle: "Mimik est installé !"
+  welcomeTitle: "Mimik-plus est installé !"
   welcomeMessage: "En quelques étapes, vous pourrez capturer vos parcours navigateur et générer des guides automatiquement. Pas de compte nécessaire — tout reste dans votre navigateur."
   getStarted: "C'est parti"
   stepOf: "Étape $1 sur $2"
@@ -464,7 +470,7 @@ onboarding:
   aiGenerated: "Généré par IA"
   aiGeneratedDescription: "Description générée par IA"
   voiceTitle: "Parlez, puis agissez"
-  voiceMessage: "Dites ce que vous allez faire, puis faites-le. Mimik rattache votre narration à l'action qui suit : l'ordre compte plus que tout le reste."
+  voiceMessage: "Dites ce que vous allez faire, puis faites-le. Mimik-plus rattache votre narration à l'action qui suit : l'ordre compte plus que tout le reste."
   voiceRecordHint: "La narration reste désactivée jusqu'à ce que vous l'activiez. Utilisez le bouton microphone dans le panneau latéral pendant l'enregistrement, pour choisir guide par guide."
   voiceDataNotice: "Votre audio est envoyé au fournisseur choisi ici, avec votre propre clé API. Rien d'autre ne sort de votre navigateur."
   voiceDemoLabel: "Comment la narration est rattachée"
@@ -478,28 +484,28 @@ onboarding:
   screenshotPreview: "Aperçu"
   notEnabled: "Non activé"
   categoriesProtected: "$1 catégories protégées"
-  pinTitle: "Épinglez Mimik"
-  pinMessage: "Épinglez l'extension dans votre barre d'outils. Cliquez sur l'icône puzzle dans Chrome, puis épinglez Mimik."
+  pinTitle: "Épinglez Mimik-plus"
+  pinMessage: "Épinglez l'extension dans votre barre d'outils. Cliquez sur l'icône puzzle dans Chrome, puis épinglez Mimik-plus."
   pinStep1Title: "Cliquez sur l'icône puzzle"
   pinStep1Sub: "En haut à droite de votre navigateur"
-  pinStep2Title: Trouvez Mimik
+  pinStep2Title: Trouvez Mimik-plus
   pinStep2Sub: "Dans le menu des extensions"
   pinStep3Title: "Cliquez sur l'épingle"
-  pinStep3Sub: "Mimik apparaîtra dans votre barre"
-  pinScreenshotAlt: "Épingler Mimik"
+  pinStep3Sub: "Mimik-plus apparaîtra dans votre barre"
+  pinScreenshotAlt: "Épingler Mimik-plus"
   starTitle: "Vous nous mettez une étoile ?"
-  starMessage: "Mimik est gratuit et open source. Une étoile est le moyen le plus simple de nous remercier, et elle aide d'autres personnes à le découvrir."
+  starMessage: "Mimik-plus est gratuit et open source. Une étoile est le moyen le plus simple de nous remercier, et elle aide d'autres personnes à le découvrir."
   starAction: "Mettre une étoile sur GitHub"
   starLater: Plus tard
   doneTitle: "Tout est prêt !"
-  doneMessage: "Mimik est prêt à capturer. Cliquez sur « Lancer la capture » pour enregistrer votre premier guide."
+  doneMessage: "Mimik-plus est prêt à capturer. Cliquez sur « Lancer la capture » pour enregistrer votre premier guide."
   featureAutoCapture: Capture automatique
   featureAIAssist: Assistant IA
   featureVoice: Narration vocale
   featureAnnotate: Annoter et masquer
   featureExports: Exporter partout
   featureSmartBlur: Flou intelligent
-  openMimik: Ouvrir Mimik
+  openMimik: Ouvrir Mimik-plus
 
 steps:
   pressKey: "Appuyer sur $1 dans $2"
@@ -523,7 +529,7 @@ export:
   endLabel: "GUIDE TERMINÉ"
   stepsRange: "Étapes $1–$2 sur $3"
   stepOf: "Étape $1 sur $2"
-  madeWith: "Made with Mimik"
+  madeWith: "Made with Mimik-plus"
   created: "Créé"
   source: Source
   step: "Étape"
@@ -565,22 +571,22 @@ voice:
 
 micPermission:
   title: Autoriser l'accès au microphone
-  checkingMessage: Vérification de l'accès au microphone de Mimik...
-  promptingMessage: Votre navigateur demande une autorisation. Choisissez Autoriser pour que Mimik puisse enregistrer votre narration pendant la capture d'un guide. Cet onglet se ferme tout seul.
+  checkingMessage: Vérification de l'accès au microphone de Mimik-plus...
+  promptingMessage: Votre navigateur demande une autorisation. Choisissez Autoriser pour que Mimik-plus puisse enregistrer votre narration pendant la capture d'un guide. Cet onglet se ferme tout seul.
   grantedTitle: Microphone prêt
   grantedMessage: Retour à ce que vous étiez en train de faire.
   deniedTitle: L'accès au microphone est bloqué
-  deniedMessage: Votre navigateur bloque le microphone pour Mimik, la narration vocale ne peut donc pas enregistrer. Ouvrez les paramètres du site depuis l'icône à gauche de la barre d'adresse, réglez Microphone sur Autoriser, puis réessayez. La capture de guides continue de fonctionner sans cela.
+  deniedMessage: Votre navigateur bloque le microphone pour Mimik-plus, la narration vocale ne peut donc pas enregistrer. Ouvrez les paramètres du site depuis l'icône à gauche de la barre d'adresse, réglez Microphone sur Autoriser, puis réessayez. La capture de guides continue de fonctionner sans cela.
   retry: Réessayer
-  privacy: L'audio reste en mémoire pendant l'enregistrement et n'est envoyé qu'au service de transcription que vous avez configuré. Mimik ne le conserve jamais.
+  privacy: L'audio reste en mémoire pendant l'enregistrement et n'est envoyé qu'au service de transcription que vous avez configuré. Mimik-plus ne le conserve jamais.
 
 aiStatus:
   rejected: "$1 a refusé votre clé API."
   noCredits: "Votre compte $1 n’a pas de crédits."
-  rateLimited: "$1 limite la fréquence des requêtes de Mimik."
+  rateLimited: "$1 limite la fréquence des requêtes de Mimik-plus."
   modelInvalid: "$1 ne propose pas ce modèle à votre compte."
   quota: "Cette requête était trop volumineuse pour ce modèle."
-  network: "Mimik n’a pas pu joindre $1."
+  network: "Mimik-plus n’a pas pu joindre $1."
   unknown: "$1 a refusé la requête."
   actionCheckKey: "Vérifiez votre clé dans les réglages."
   actionAddCredits: "Ajoutez des crédits, puis revérifiez la clé."

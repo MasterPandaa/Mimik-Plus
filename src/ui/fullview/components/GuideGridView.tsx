@@ -21,6 +21,9 @@ function MimikEyes() {
         <path d="M15 30 Q27 14 39 30" stroke="#C7D2FE" strokeWidth="5" strokeLinecap="round" fill="none" />
         <path d="M81 30 Q93 14 105 30" stroke="#C7D2FE" strokeWidth="5" strokeLinecap="round" fill="none" />
         <path d="M39 44 Q60 54 81 44" stroke="#C7D2FE" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+        {/* Rosy cheeks */}
+        <ellipse cx="10" cy="38" rx="5" ry="3" fill="#F43F5E" opacity="0.4" />
+        <ellipse cx="110" cy="38" rx="5" ry="3" fill="#F43F5E" opacity="0.4" />
       </svg>
     </div>
   );

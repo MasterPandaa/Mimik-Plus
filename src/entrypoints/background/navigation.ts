@@ -17,7 +17,7 @@ export function registerNavigationListeners() {
     if (details.frameId !== 0) return;
     await waitUntilReady();
     const state = getActor().getSnapshot();
-    if (state.value === CaptureState.RECORDING) {
+    if (state.value === CaptureState.RECORDING || state.value === CaptureState.PAUSED) {
       logger.debug('URL changed (navigation) →', details.url);
       getActor().send({ type: 'URL_CHANGED', url: details.url });
     }
@@ -27,7 +27,7 @@ export function registerNavigationListeners() {
     if (details.frameId !== 0) return;
     await waitUntilReady();
     const state = getActor().getSnapshot();
-    if (state.value === CaptureState.RECORDING) {
+    if (state.value === CaptureState.RECORDING || state.value === CaptureState.PAUSED) {
       logger.debug('URL changed (SPA pushState) →', details.url);
       getActor().send({ type: 'URL_CHANGED', url: details.url });
     }

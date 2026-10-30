@@ -1,6 +1,7 @@
 import { browser, defineBackground } from '#imports';
 import { rewriteSelection } from '@/core/capture/ai/rewrite';
 import { validateApiKey } from '@/core/capture/ai/validate';
+import { CaptureState } from '@/core/capture/machine';
 import { stepRequiresManual } from '@/core/guideme/manual';
 import { advanceSession, cancelSession, completeSession, getSession, startSession } from '@/core/guideme/session';
 import { actionSteps } from '@/core/guides/blocks';
@@ -170,6 +171,31 @@ export default defineBackground(() => {
     if (guideId) generateGuideMetaOnStop(guideId).catch(() => {});
 
     return { success: true, guideId: guideId ?? undefined, inserted: false };
+  });
+
+  onMessage('pauseRecording', async () => {
+    await waitUntilReady();
+    const actor = getActor();
+    if (actor.getSnapshot().value === CaptureState.RECORDING) {
+      await broadcastStopCapture();
+      actor.send({ type: 'PAUSE_RECORDING' });
+      return { paused: true };
+    }
+    return { paused: false };
+  });
+
+  onMessage('resumeRecording', async () => {
+    await waitUntilReady();
+    const actor = getActor();
+    if (actor.getSnapshot().value === CaptureState.PAUSED) {
+      actor.send({ type: 'RESUME_RECORDING' });
+      const guideId = actor.getSnapshot().context.currentGuideId;
+      if (guideId) {
+        await broadcastStartCapture(guideId);
+      }
+      return { resumed: true };
+    }
+    return { resumed: false };
   });
 
   onMessage('startNarration', async () => ({ started: await startNarrationIfPossible() }));

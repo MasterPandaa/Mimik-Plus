@@ -45,6 +45,7 @@ import type { VoiceProvider } from '@/core/capture/voice/transcribe';
 import { type BrandLogo, defaultFooterLine, makeBrandLogo } from '@/core/export/branding';
 import { DEFAULT_TARGET_COLOR, TARGET_COLORS } from '@/core/screenshot/types';
 import { localStorage } from '@/lib/browser-api';
+import { UI_LANGUAGES, useLocale } from '@/lib/i18n';
 import { logger } from '@/lib/logger';
 import { Button } from '@/ui/components/ui/button';
 import { Input } from '@/ui/components/ui/input';
@@ -53,6 +54,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import ColorPicker from '@/ui/shared/ColorPicker';
 import { CustomProviderEditor } from '@/ui/shared/CustomProviders';
 import { KeyStatusNote, KeyWarningNote, ModelList, SecretInput, useKeyCheck } from '@/ui/shared/key-check';
+import MascotIcon from '@/ui/shared/MascotIcon';
 import MicrophonePicker from '@/ui/shared/MicrophonePicker';
 import { changedSettings, type SettingsSnapshot } from '@/ui/shared/settings-autosave';
 
@@ -80,6 +82,8 @@ function filterChatModels(provider: string, models: string[]): string[] {
 }
 
 export default function SettingsView({ onBack }: SettingsViewProps) {
+  useLocale();
+  const [uiLanguage, setUiLanguage] = useState<string>(() => i18n.getPreference?.() || 'auto');
   const [provider, setProvider] = useState<string>('openai');
   const [model, setModel] = useState(AI_PROVIDERS.openai.defaultModel);
   const [apiKey, setApiKey] = useState('');
@@ -125,6 +129,7 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
         'aiBaseUrl',
         'aiCustomProviders',
         'aiLanguage',
+        'uiLanguage',
         'blurPresets',
         'voiceProvider',
         'voiceApiKey',
@@ -162,6 +167,7 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
           setOwnServer(true);
         }
         if (result.aiLanguage) setAiLanguage(result.aiLanguage as AILanguageCode);
+        if (result.uiLanguage) setUiLanguage(result.uiLanguage as string);
         if (result.blurPresets) setBlurPresets(result.blurPresets as Record<PresetKey, boolean>);
         setVoiceProvider((result.voiceProvider as VoiceProvider) || 'openai');
         if (result.voiceApiKey) setVoiceApiKey(result.voiceApiKey as string);
@@ -284,6 +290,13 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
     setBrandLogo(await makeBrandLogo(file));
   };
 
+  const handleUiLanguageChange = (nextLang: string) => {
+    setUiLanguage(nextLang);
+    i18n.setLocale?.(nextLang);
+    void localStorage.set({ uiLanguage: nextLang });
+    setSaved(true);
+  };
+
   const handleProviderChange = (newProvider: string, customsMap: CustomProviderMap = customProviders) => {
     setCustomEditor(null);
     setProvider(newProvider);
@@ -403,6 +416,37 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
       </div>
 
       <div className="flex-1 px-3 py-4 space-y-3">
+        {/* Interface Language Setting (Paling Atas) */}
+        <div className="border border-border rounded-[10px] p-3.5 space-y-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center">
+              <Globe size={14} className="text-accent" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <span className="text-xs font-bold text-foreground block">{i18n.t('settings.uiLanguage')}</span>
+              <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">
+                {i18n.t('settings.uiLanguageDescription')}
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <Select value={uiLanguage} onValueChange={handleUiLanguageChange}>
+              <SelectTrigger className="h-8">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="auto">{i18n.t('settings.autoLanguage')}</SelectItem>
+                {UI_LANGUAGES.map((lang) => (
+                  <SelectItem key={lang.code} value={lang.code}>
+                    {lang.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
         <div className="border border-border rounded-[10px] p-3.5 space-y-3">
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center">
@@ -892,14 +936,7 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
         </a>
 
         <div className="flex items-center gap-3.5 border border-border rounded-[10px] p-3.5">
-          <svg width="44" height="44" viewBox="20 55 160 108" className="shrink-0">
-            <rect x="30" y="95" width="140" height="68" rx="8" fill="#1E1B4B" />
-            <path d="M30 95 L30 80 Q30 58, 100 58 Q170 58, 170 80 L170 95 Z" fill="#3730A3" />
-            <rect x="30" y="93" width="140" height="3" fill="#C7D2FE" />
-            <path d="M68 122 Q76 112 84 122" stroke="#C7D2FE" strokeWidth="5" fill="none" strokeLinecap="round" />
-            <path d="M116 122 Q124 112 132 122" stroke="#C7D2FE" strokeWidth="5" fill="none" strokeLinecap="round" />
-            <path d="M84 138 Q100 148 116 138" stroke="#C7D2FE" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-          </svg>
+          <MascotIcon size={44} />
           <div className="flex-1 min-w-0">
             <p className="text-xs font-bold text-foreground mb-0.5">{i18n.t('settings.starCtaTitle')}</p>
             <p className="text-[10px] text-muted-foreground leading-relaxed mb-2">

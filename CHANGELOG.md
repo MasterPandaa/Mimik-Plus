@@ -1,6 +1,38 @@
 # Changelog
 
-All notable changes to Mimik will be documented in this file.
+All notable changes to Mimik-plus will be documented in this file.
+
+## [1.3.4] - 2026-10-30
+
+### Added
+- **Pause & Resume Recording**:
+  - Added native capture state machine `PAUSED` state (`CaptureState.PAUSED`) in `src/core/capture/machine.ts` with support for `PAUSE_RECORDING` and `RESUME_RECORDING`.
+  - Integrated extension messaging endpoints `pauseRecording` and `resumeRecording` in background service worker.
+  - Content scripts suspend event listeners, hover rings, and action recording during pause via `broadcastStopCapture()`, and cleanly re-attach upon resume via `broadcastStartCapture(guideId)`.
+  - Interactive Pause / Resume toggle button in sidepanel bottom bar with `Pause` / `Play` Lucide icons, accessible tooltips, and distinct amber active styling.
+  - Dynamic top status pill with steady amber dot and localized "Recording paused" / "Perekaman dijeda" text.
+  - Complete internationalization across all 7 supported locales (`en`, `id`, `zh-CN`, `de`, `es`, `fr`, `pt-BR`).
+  - Unit test coverage for state machine transitions and `RecordingView` optimistic toggling.
+
+## [1.3.3] - 2026-10-20
+
+### Added
+- **Top-Level Interface Language (UI Language)**:
+  - Added Interface Language dropdown setting placed at the very top of the Settings view, above AI Descriptions.
+  - Supports all 7 languages matching the AI Description Language (`en`, `id`, `zh-CN`, `es`, `pt-BR`, `fr`, `de`), plus Auto (System / Browser).
+  - Reactive dynamic i18n engine using `useSyncExternalStore` for instantaneous UI updates without requiring page reload.
+  - Synchronous `localStorage` cache (`mimik-ui-language`) eliminating any language flash or layout jump on load.
+  - Cross-context synchronization via `BroadcastChannel('mimik-ui-locale')` across active sidepanels, fullviews, and tabs.
+  - Added unit test suite for dynamic i18n system and 100% locale translation coverage for all 7 languages.
+- **Mimik-plus Branding & Visual Identity**:
+  - Redesigned mascot with metallic corner brackets, gold plus-lock latch on the seam, glowing plus-sparkler antenna, and blush cheeks.
+  - Redesigned extension icon with high-contrast electric-cyan `+` badge and gold corner rivets.
+  - Rendered high-resolution transparent PNG icon assets (`icon16.png`, `icon32.png`, `icon48.png`, `icon128.png`, `mimik-mark.png`).
+  - Standardized extension naming to Mimik-plus across `package.json`, WXT manifest titles, HTML entrypoints, downloaded screenshots, and locales.
+- **Chrome & Opera Production Distribution**:
+  - Verified MV3 builds and zip packaging for both Google Chrome and Opera / Opera GX.
+- **Comprehensive Documentation Rebuild**:
+  - Rebuilt `README.md` and `README.id.md` reflecting Mimik-plus brand identity, with clear demo asset attribution captions.
 
 ## [1.3.1] - 2026-10-19
 

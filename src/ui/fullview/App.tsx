@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useLocale } from '@/lib/i18n';
 import { useFullview } from '@/stores/fullview';
 import { TooltipProvider } from '@/ui/components/ui/tooltip';
 import UpdateNotice from '@/ui/shared/UpdateNotice';
@@ -10,6 +11,7 @@ import SearchModal from './SearchModal';
 import TopNav from './TopNav';
 
 export default function FullViewApp() {
+  useLocale();
   const route = useRoute();
   const { toggleSearch, historyOpen } = useFullview((s) => ({
     toggleSearch: s.toggleSearch,

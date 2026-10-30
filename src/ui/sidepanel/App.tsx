@@ -1,7 +1,7 @@
 import { Globe, Search, Settings, Video } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { browser, i18n } from '#imports';
-import { CaptureState } from '@/core/capture/machine';
+import { CaptureState, type CaptureStateValue } from '@/core/capture/machine';
 import { isRecordableUrl } from '@/core/capture/recordable-tabs';
 import type { GuideMeSession } from '@/core/guideme/session';
 import { SESSION_KEY } from '@/core/guideme/session';
@@ -14,6 +14,7 @@ import {
   requestHostPermissions,
   updateTab,
 } from '@/lib/browser-api';
+import { useLocale } from '@/lib/i18n';
 import { logger } from '@/lib/logger';
 import { sendMessage } from '@/lib/messaging';
 import { getVoiceStatus } from '@/lib/offscreen';
@@ -48,6 +49,10 @@ function MascotIcon({ size = 44 }: { size?: number }) {
         <clipPath id="ds">
           <path d="M30 95 L170 60 L170 95 Z" />
         </clipPath>
+        <linearGradient id="spGold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#FDE68A" />
+          <stop offset="100%" stopColor="#F59E0B" />
+        </linearGradient>
       </defs>
       <g clipPath="url(#cc)">
         <rect x="-50" y="-50" width="300" height="300" className="fill-lavender" />
@@ -64,10 +69,32 @@ function MascotIcon({ size = 44 }: { size?: number }) {
         <rect x="-30" y="-80" width="50" height="400" fill="#93C5FD" transform="rotate(45, 100, 100)" opacity="0.15" />
         <rect x="150" y="-80" width="50" height="400" fill="#A5B4FC" transform="rotate(45, 100, 100)" opacity="0.1" />
       </g>
+
+      {/* Plus Magic Sparkler (Accessory) */}
+      <path d="M100 60 L100 46" stroke="#F59E0B" strokeWidth="3" strokeLinecap="round" />
+      <path d="M100 32 Q100 42 110 42 Q100 42 100 52 Q100 42 90 42 Q100 42 100 32 Z" fill="url(#spGold)" />
+      <circle cx="100" cy="42" r="3" fill="#FFFBEB" />
+
+      {/* Chest Body */}
       <rect x="30" y="95" width="140" height="68" rx="5" className="fill-primary" />
+      {/* Chest Lid */}
       <path d="M30 95 L30 80 Q30 60, 100 60 Q170 60, 170 80 L170 95 Z" className="fill-violet-mid" />
       <path d="M30 95 L30 80 Q30 60, 100 60 Q170 60, 170 80 L170 95 Z" className="fill-accent" clipPath="url(#ds)" />
+
+      {/* Metallic Corner Brackets */}
+      <path d="M30 148 L30 163 L45 163 L45 157 L36 157 L36 148 Z" fill="#F59E0B" opacity="0.9" />
+      <path d="M170 148 L170 163 L155 163 L155 157 L164 157 L164 148 Z" fill="#F59E0B" opacity="0.9" />
+      <path d="M30 83 L30 95 L36 95 L36 86 Q45 74 58 70 L56 64 Q40 68 30 83 Z" fill="#F59E0B" opacity="0.9" />
+      <path d="M170 83 L170 95 L164 95 L164 86 Q155 74 142 70 L144 64 Q160 68 170 83 Z" fill="#F59E0B" opacity="0.9" />
+
+      {/* Chest Seam */}
       <rect x="30" y="93" width="140" height="3" className="fill-lavender" />
+
+      {/* Center Plus-Lock Latch (Mimik-plus signature) */}
+      <rect x="91" y="86" width="18" height="18" rx="4" fill="url(#spGold)" stroke="#1E1B4B" strokeWidth="1.5" />
+      <path d="M100 89.5 L100 100.5 M94.5 95 L105.5 95" stroke="#1E1B4B" strokeWidth="2.5" strokeLinecap="round" />
+
+      {/* Face */}
       <path d="M68 122 Q76 112 84 122" className="stroke-lavender" strokeWidth="5" fill="none" strokeLinecap="round" />
       <path
         d="M116 122 Q124 112 132 122"
@@ -83,11 +110,16 @@ function MascotIcon({ size = 44 }: { size?: number }) {
         fill="none"
         strokeLinecap="round"
       />
+
+      {/* Rosy Cheeks */}
+      <ellipse cx="58" cy="128" rx="6" ry="3.5" fill="#F43F5E" opacity="0.35" />
+      <ellipse cx="142" cy="128" rx="6" ry="3.5" fill="#F43F5E" opacity="0.35" />
     </svg>
   );
 }
 
 export default function App() {
+  useLocale();
   const [isAlive, setIsAlive] = useState(false);
   const [_isRecording, setIsRecording] = useState(false);
   const [view, setView] = useState<View>({ name: 'library' });
@@ -96,6 +128,7 @@ export default function App() {
   const [voice, setVoice] = useState<PanelVoiceUpdate>({ type: 'VOICE_UPDATE', phase: 'idle' });
   const [aiFailure, setAiFailure] = useState<PanelAiUpdate | null>(null);
   const [voiceStarted, setVoiceStarted] = useState(false);
+  const [captureState, setCaptureState] = useState<CaptureStateValue>(CaptureState.IDLE);
 
   useEffect(() => {
     const disconnect = connectToBackground({
@@ -112,7 +145,8 @@ export default function App() {
       },
       onDisconnect: () => setIsAlive(false),
       onStateUpdate: (update) => {
-        if (update.state === CaptureState.RECORDING) {
+        setCaptureState(update.state);
+        if (update.state === CaptureState.RECORDING || update.state === CaptureState.PAUSED) {
           setIsRecording(true);
           setAiFailure(null);
           const guideId = update.currentGuideId;
@@ -213,7 +247,15 @@ export default function App() {
 
   function renderView() {
     if (view.name === 'recording') {
-      return <RecordingView guideId={view.guideId} onStop={handleStopRecording} voice={voice} aiFailure={aiFailure} />;
+      return (
+        <RecordingView
+          guideId={view.guideId}
+          onStop={handleStopRecording}
+          voice={voice}
+          aiFailure={aiFailure}
+          isPaused={captureState === CaptureState.PAUSED}
+        />
+      );
     }
 
     if (view.name === 'guideme') {

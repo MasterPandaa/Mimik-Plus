@@ -156,4 +156,82 @@ describe('captureMachine', () => {
     actor.send({ type: 'STEP_DELETED' });
     expect(actor.getSnapshot().context.stepCount).toBe(0);
   });
+
+  it('transitions RECORDING → PAUSED on PAUSE_RECORDING', () => {
+    const actor = startActor();
+    actor.send({ type: 'START_RECORDING', url: 'https://example.com' });
+    actor.send({ type: 'USER_ACTION' });
+
+    actor.send({ type: 'PAUSE_RECORDING' });
+    const snap = actor.getSnapshot();
+    expect(snap.value).toBe(CaptureState.PAUSED);
+    expect(snap.context.stepCount).toBe(1);
+    expect(snap.context.currentUrl).toBe('https://example.com');
+  });
+
+  it('transitions PAUSED → RECORDING on RESUME_RECORDING', () => {
+    const actor = startActor();
+    actor.send({ type: 'START_RECORDING', url: 'https://example.com' });
+    actor.send({ type: 'PAUSE_RECORDING' });
+    expect(actor.getSnapshot().value).toBe(CaptureState.PAUSED);
+
+    actor.send({ type: 'RESUME_RECORDING' });
+    expect(actor.getSnapshot().value).toBe(CaptureState.RECORDING);
+  });
+
+  it('transitions PAUSED → IDLE on STOP_RECORDING and resets context', () => {
+    const actor = startActor();
+    actor.send({ type: 'START_RECORDING', url: 'https://example.com' });
+    actor.send({ type: 'USER_ACTION' });
+    actor.send({ type: 'PAUSE_RECORDING' });
+    actor.send({ type: 'STOP_RECORDING' });
+
+    const snap = actor.getSnapshot();
+    expect(snap.value).toBe(CaptureState.IDLE);
+    expect(snap.context.currentGuideId).toBeNull();
+    expect(snap.context.stepCount).toBe(0);
+    expect(snap.context.currentUrl).toBe('');
+  });
+
+  it('ignores USER_ACTION in PAUSED state', () => {
+    const actor = startActor();
+    actor.send({ type: 'START_RECORDING', url: 'https://example.com' });
+    actor.send({ type: 'USER_ACTION' });
+    actor.send({ type: 'PAUSE_RECORDING' });
+
+    actor.send({ type: 'USER_ACTION' });
+    expect(actor.getSnapshot().context.stepCount).toBe(1);
+  });
+
+  it('updates currentUrl on URL_CHANGED while PAUSED', () => {
+    const actor = startActor();
+    actor.send({ type: 'START_RECORDING', url: 'https://example.com/p1' });
+    actor.send({ type: 'PAUSE_RECORDING' });
+
+    actor.send({ type: 'URL_CHANGED', url: 'https://example.com/p2' });
+    expect(actor.getSnapshot().context.currentUrl).toBe('https://example.com/p2');
+  });
+
+  it('handles STEP_DELETED while PAUSED', () => {
+    const actor = startActor();
+    actor.send({ type: 'START_RECORDING', url: 'https://example.com' });
+    actor.send({ type: 'USER_ACTION' });
+    actor.send({ type: 'USER_ACTION' });
+    actor.send({ type: 'PAUSE_RECORDING' });
+
+    actor.send({ type: 'STEP_DELETED' });
+    expect(actor.getSnapshot().context.stepCount).toBe(1);
+
+    actor.send({ type: 'STEP_DELETED', count: 0 });
+    expect(actor.getSnapshot().context.stepCount).toBe(0);
+  });
+
+  it('ignores PAUSE_RECORDING and RESUME_RECORDING in IDLE state', () => {
+    const actor = startActor();
+    actor.send({ type: 'PAUSE_RECORDING' });
+    expect(actor.getSnapshot().value).toBe(CaptureState.IDLE);
+
+    actor.send({ type: 'RESUME_RECORDING' });
+    expect(actor.getSnapshot().value).toBe(CaptureState.IDLE);
+  });
 });

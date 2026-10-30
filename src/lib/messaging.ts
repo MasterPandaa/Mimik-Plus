@@ -25,6 +25,14 @@ export interface StopRecordingResponse {
   inserted?: boolean;
 }
 
+export interface PauseRecordingResponse {
+  paused: boolean;
+}
+
+export interface ResumeRecordingResponse {
+  resumed: boolean;
+}
+
 export interface CaptureStepData {
   guideId: string;
   action: string;
@@ -160,6 +168,8 @@ interface MimikProtocol {
   getState(): GetStateResponse;
   startRecording(data: StartRecordingData): StartRecordingResponse;
   stopRecording(): StopRecordingResponse;
+  pauseRecording(): PauseRecordingResponse;
+  resumeRecording(): ResumeRecordingResponse;
   captureStep(data: CaptureStepData): CaptureStepResponse;
   deleteRecordedStep(data: DeleteRecordedStepData): DeleteRecordedStepResponse;
   updateInputStep(data: UpdateInputStepData): UpdateInputStepResponse;

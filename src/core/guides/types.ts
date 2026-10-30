@@ -72,6 +72,7 @@ export interface Settings {
   aiBaseUrl: string;
   aiCustomProviders: CustomProviderMap;
   aiLanguage: string;
+  uiLanguage?: string;
   voiceEnabled: boolean;
   voiceProvider: VoiceProvider;
   voiceApiKey: string;

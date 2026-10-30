@@ -21,6 +21,7 @@ export default defineConfig({
     ],
   },
   alias: {
+    '#i18n': 'src/lib/i18n/index.ts',
     '@': 'src',
     canvg: 'src/core/export/empty.ts',
     html2canvas: 'src/core/export/empty.ts',
@@ -67,7 +68,7 @@ export default defineConfig({
             sidebar_action: {
               default_panel: "sidepanel.html",
               default_icon: "icon32.png",
-              default_title: "Mimik",
+              default_title: "Mimik-plus",
               open_at_install: false,
             },
             browser_specific_settings: {

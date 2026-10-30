@@ -1,4 +1,4 @@
-import { Check, EyeOff, Loader2, Trash2, X } from 'lucide-react';
+import { Check, EyeOff, Loader2, Pause, Play, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { browser, i18n } from '#imports';
 import { getScreenshotsForSteps, getStepsForGuide } from '@/core/guides/service';
@@ -21,6 +21,7 @@ interface RecordingViewProps {
   onStop: () => void;
   voice: PanelVoiceUpdate;
   aiFailure: PanelAiUpdate | null;
+  isPaused?: boolean;
 }
 
 function timeAgo(createdAt: number): string {
@@ -35,10 +36,34 @@ interface LiveStep {
   screenshot?: Screenshot;
 }
 
-export default function RecordingView({ guideId, onStop, voice, aiFailure }: RecordingViewProps) {
+export default function RecordingView(props: RecordingViewProps) {
+  const { guideId, onStop, voice, aiFailure, isPaused: isPausedProp = false } = props;
   const [steps, setSteps] = useState<LiveStep[]>([]);
   const [siteUrl, setSiteUrl] = useState('');
   const [isBlurring, setIsBlurring] = useState(false);
+  const [optimisticPaused, setOptimisticPaused] = useState<boolean | null>(null);
+  const [prevIsPaused, setPrevIsPaused] = useState(isPausedProp);
+  if (prevIsPaused !== isPausedProp) {
+    setPrevIsPaused(isPausedProp);
+    setOptimisticPaused(null);
+  }
+  const isPaused = optimisticPaused ?? isPausedProp;
+
+  const handleTogglePause = useCallback(async () => {
+    const nextPaused = !isPaused;
+    setOptimisticPaused(nextPaused);
+    try {
+      if (nextPaused) {
+        await sendMessage('pauseRecording', undefined);
+      } else {
+        await sendMessage('resumeRecording', undefined);
+      }
+    } catch (err) {
+      logger.error('Failed to toggle pause recording', err);
+      setOptimisticPaused(null);
+    }
+  }, [isPaused]);
+
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [deletingStepIds, setDeletingStepIds] = useState<Set<string>>(() => new Set());
   const deletedStepIdsRef = useRef<Set<string>>(new Set());
@@ -148,13 +173,19 @@ export default function RecordingView({ guideId, onStop, voice, aiFailure }: Rec
     <div className="flex flex-col h-screen bg-card relative">
       {/* Floating recording pill */}
       <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-border shadow-sm">
-        <span className={`w-2 h-2 rounded-full ${isBlurring ? 'bg-accent' : 'bg-destructive animate-pulse'}`} />
+        <span
+          className={`w-2 h-2 rounded-full ${
+            isBlurring ? 'bg-accent' : isPaused ? 'bg-amber-500' : 'bg-destructive animate-pulse'
+          }`}
+        />
         <span className="text-xs font-semibold text-foreground">
           {isBlurring
             ? i18n.t('recording.capturePaused')
-            : steps.length === 1
-              ? i18n.t('recording.recording', [String(steps.length)])
-              : i18n.t('recording.recordingPlural', [String(steps.length)])}
+            : isPaused
+              ? i18n.t('recording.paused')
+              : steps.length === 1
+                ? i18n.t('recording.recording', [String(steps.length)])
+                : i18n.t('recording.recordingPlural', [String(steps.length)])}
         </span>
       </div>
 
@@ -272,6 +303,24 @@ export default function RecordingView({ guideId, onStop, voice, aiFailure }: Rec
             <Check size={16} strokeWidth={3} />
             {i18n.t('recording.finishRecording')}
           </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={handleTogglePause}
+                disabled={isBlurring}
+                aria-label={i18n.t(isPaused ? 'recording.resume' : 'recording.pause')}
+                className={`w-10 h-10 rounded-full border flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed ${
+                  isPaused
+                    ? 'border-amber-500/50 bg-amber-500/10 text-amber-600 hover:bg-amber-500/20'
+                    : 'border-border text-muted-foreground hover:border-accent hover:text-accent'
+                }`}
+              >
+                {isPaused ? <Play size={16} fill="currentColor" /> : <Pause size={16} fill="currentColor" />}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{i18n.t(isPaused ? 'recording.resume' : 'recording.pause')}</TooltipContent>
+          </Tooltip>
           {import.meta.env.BROWSER !== 'firefox' && (
             <MicToggle enabled={voiceEnabled} live={voice.phase === 'recording'} onChange={setVoiceEnabled} />
           )}

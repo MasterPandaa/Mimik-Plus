@@ -2,8 +2,8 @@ meta:
   locale: id
 
 app:
-  name: Mimik
-  store_title: "Mimik: Panduan & Tutorial Langkah demi Langkah"
+  name: Mimik-plus
+  store_title: "Mimik-plus: Panduan & Tutorial Langkah demi Langkah"
   description: "Rekam alur kerja browser apa pun sebagai panduan langkah demi langkah. Edit, beri narasi suara, ekspor ke video, PDF, atau DOCX. Lokal-first, open source."
 
 common:
@@ -69,6 +69,9 @@ guidemeCompletion:
 
 recording:
   capturePaused: Perekaman dijeda
+  pause: Jeda
+  resume: Lanjutkan
+  paused: Perekaman dijeda
   recording: "Merekam \xB7 $1 langkah"
   recordingPlural: "Merekam \xB7 $1 langkah"
   readyTitle: Siap merekam!
@@ -82,6 +85,9 @@ recording:
   minutesAgo: "$1 mnt lalu"
 
 settings:
+  uiLanguage: "Bahasa Antarmuka"
+  uiLanguageDescription: "Pilih bahasa tampilan untuk seluruh antarmuka ekstensi Mimik-plus."
+  autoLanguage: "Otomatis (Sistem / Browser)"
   title: Pengaturan
   aiDescriptions: Deskripsi AI
   provider: Penyedia
@@ -96,7 +102,7 @@ settings:
   hideKey: Sembunyikan kunci
   aiLanguage: Bahasa Deskripsi
   voiceNarration: Narasi Suara
-  voiceUsingAiKey: "Tidak ada kunci suara, jadi Mimik memakai kunci OpenAI dari Deskripsi AI di atas."
+  voiceUsingAiKey: "Tidak ada kunci suara, jadi Mimik-plus memakai kunci OpenAI dari Deskripsi AI di atas."
   aiNoKey: "Tidak ada kunci API, jadi langkah-langkah memakai deskripsi berbasis aturan sederhana."
   voiceNoKey: "Tidak ada kunci API, jadi rekaman Anda tidak akan dinarasi."
   microphone: Mikrofon
@@ -105,12 +111,12 @@ settings:
   microphoneGrantAccess: Izinkan akses mikrofon
   microphoneNone: Tidak ada mikrofon yang ditemukan. Colokkan satu dan akan muncul di sini.
   microphoneUnavailable: Mikrofon tidak tersedia
-  microphoneMissing: Mikrofon yang Anda pilih sedang tidak tersedia, jadi Mimik memakai default sistem.
+  microphoneMissing: Mikrofon yang Anda pilih sedang tidak tersedia, jadi Mimik-plus memakai default sistem.
   microphoneTest: Uji mikrofon
   microphoneStatusAllowed: Diizinkan
   microphoneStatusBlocked: Diblokir
   microphoneStatusPending: Belum diizinkan
-  microphoneBlocked: Browser Anda memblokir mikrofon untuk Mimik. Buka pengaturan situs dari ikon di kiri bilah alamat dan atur Mikrofon ke Izinkan.
+  microphoneBlocked: Browser Anda memblokir mikrofon untuk Mimik-plus. Buka pengaturan situs dari ikon di kiri bilah alamat dan atur Mikrofon ke Izinkan.
   microphoneUnblockHow: Bagaimana cara membukanya?
   microphoneTestStop: Hentikan uji
   microphoneTestFailed: Mikrofon itu tidak bisa dibuka. Pilih yang lain dan coba lagi.
@@ -125,7 +131,7 @@ settings:
   footerLinePlaceholder: "mis. Rahasia — hanya untuk internal"
   footerPresetConfidential: "Rahasia — hanya untuk internal"
   footerPresetNoDistribute: "Jangan disebarkan"
-  attribution: 'Tampilkan "Dibuat dengan Mimik"'
+  attribution: 'Tampilkan "Dibuat dengan Mimik-plus"'
   saveSettings: Simpan Pengaturan
   saved: Tersimpan
   validatingKey: "Memeriksa kunci\u2026"
@@ -142,7 +148,7 @@ settings:
   privacyNotice: "Kunci dan audio Anda hanya dikirim ke penyedia yang Anda pilih. Tidak ada hal lain yang meninggalkan browser Anda."
   bugReport: "Menemukan bug? Laporkan di GitHub"
   starCtaTitle: "Suka dengan yang Anda lihat?"
-  starCtaMessage: Bintang GitHub membantu orang lain menemukan Mimik dan membuat kami semangat!
+  starCtaMessage: Bintang GitHub membantu orang lain menemukan Mimik-plus dan membuat kami semangat!
   starOnGithub: Bintang di GitHub
   customProviders: Penyedia khusus
   customProvidersHint: "Hubungkan API apa pun yang kompatibel dengan OpenAI, gaya opencode: URL dasar, model, dan header milik Anda sendiri."
@@ -457,7 +463,7 @@ exportMenu:
 
 onboarding:
   welcomeBadge: Selamat datang
-  welcomeTitle: "Mimik berhasil dipasang!"
+  welcomeTitle: "Mimik-plus berhasil dipasang!"
   welcomeMessage: "Dalam beberapa langkah saja, Anda siap merekam alur kerja browser secara otomatis dan membuat panduan langkah demi langkah. Tanpa akun \u2014 semuanya tetap di browser Anda."
   getStarted: Mulai
   stepOf: "Langkah $1 dari $2"
@@ -466,9 +472,9 @@ onboarding:
   aiGenerated: Buatan AI
   aiGeneratedDescription: Deskripsi buatan AI
   voiceTitle: Bicara, lalu lakukan
-  voiceMessage: Ucapkan apa yang akan Anda lakukan, lalu lakukan. Mimik mencocokkan narasi Anda dengan tindakan yang mengikutinya, jadi urutan lebih penting dari apa pun.
+  voiceMessage: Ucapkan apa yang akan Anda lakukan, lalu lakukan. Mimik-plus mencocokkan narasi Anda dengan tindakan yang mengikutinya, jadi urutan lebih penting dari apa pun.
   voiceRecordHint: Narasi tetap mati sampai Anda menyalakannya. Gunakan tombol mikrofon di panel samping saat merekam, sehingga Anda memilih per panduan.
-  voiceDataNotice: Audio Anda dikirim ke penyedia yang Anda pilih di sini, memakai kunci API Anda sendiri. Tidak ada hal lain di Mimik yang meninggalkan browser Anda.
+  voiceDataNotice: Audio Anda dikirim ke penyedia yang Anda pilih di sini, memakai kunci API Anda sendiri. Tidak ada hal lain di Mimik-plus yang meninggalkan browser Anda.
   voiceDemoLabel: Cara narasi diterapkan
   voiceDemoSay: Anda berkata
   voiceDemoQuote: "Sekarang saya buka pengaturan tagihan"
@@ -480,28 +486,28 @@ onboarding:
   screenshotPreview: Pratinjau tangkapan layar
   notEnabled: Tidak diaktifkan
   categoriesProtected: "$1 kategori terlindungi"
-  pinTitle: Pin Mimik
-  pinMessage: Pin ekstensi ke toolbar Anda untuk akses cepat. Klik ikon puzzle di Chrome, lalu pin Mimik.
+  pinTitle: Pin Mimik-plus
+  pinMessage: Pin ekstensi ke toolbar Anda untuk akses cepat. Klik ikon puzzle di Chrome, lalu pin Mimik-plus.
   pinStep1Title: Klik ikon puzzle
   pinStep1Sub: Di kanan atas toolbar browser Anda
-  pinStep2Title: Cari Mimik
+  pinStep2Title: Cari Mimik-plus
   pinStep2Sub: Di dropdown ekstensi
   pinStep3Title: Klik ikon pin
-  pinStep3Sub: Mimik akan muncul di toolbar Anda
-  pinScreenshotAlt: Pin ekstensi Mimik
+  pinStep3Sub: Mimik-plus akan muncul di toolbar Anda
+  pinScreenshotAlt: Pin ekstensi Mimik-plus
   starTitle: Mau memberi bintang?
-  starMessage: "Mimik gratis dan open source. Bintang adalah cara termudah untuk berterima kasih, dan membantu orang lain menemukannya."
+  starMessage: "Mimik-plus gratis dan open source. Bintang adalah cara termudah untuk berterima kasih, dan membantu orang lain menemukannya."
   starAction: Bintang di GitHub
   starLater: Nanti saja
   doneTitle: "Anda sudah siap!"
-  doneMessage: "Mimik siap merekam alur kerja Anda. Klik \"Mulai Rekam\" di ekstensi untuk merekam panduan pertama Anda."
+  doneMessage: "Mimik-plus siap merekam alur kerja Anda. Klik \"Mulai Rekam\" di ekstensi untuk merekam panduan pertama Anda."
   featureAutoCapture: Rekam otomatis
   featureAIAssist: Bantuan AI
   featureVoice: Narasi suara
   featureAnnotate: Anotasi & sensor
   featureExports: Ekspor ke mana saja
   featureSmartBlur: Blur pintar
-  openMimik: Buka Mimik
+  openMimik: Buka Mimik-plus
 
 steps:
   pressKey: "Tekan $1 di $2"
@@ -525,7 +531,7 @@ export:
   endLabel: "PANDUAN SELESAI"
   stepsRange: "Langkah $1\u2013$2 dari $3"
   stepOf: "Langkah $1 dari $2"
-  madeWith: "Dibuat dengan Mimik"
+  madeWith: "Dibuat dengan Mimik-plus"
   created: Dibuat
   source: Sumber
   step: Langkah
@@ -567,22 +573,22 @@ voice:
 
 micPermission:
   title: Izinkan akses mikrofon
-  checkingMessage: Memeriksa apakah Mimik sudah punya akses mikrofon...
-  promptingMessage: Browser Anda meminta izin. Pilih Izinkan agar Mimik bisa merekam narasi Anda saat merekam panduan. Tab ini menutup sendiri.
+  checkingMessage: Memeriksa apakah Mimik-plus sudah punya akses mikrofon...
+  promptingMessage: Browser Anda meminta izin. Pilih Izinkan agar Mimik-plus bisa merekam narasi Anda saat merekam panduan. Tab ini menutup sendiri.
   grantedTitle: Mikrofon siap
   grantedMessage: Mengantar Anda kembali ke pekerjaan Anda.
   deniedTitle: Akses mikrofon diblokir
-  deniedMessage: Browser Anda memblokir mikrofon untuk Mimik, jadi narasi suara tidak bisa merekam. Buka pengaturan situs dari ikon di kiri bilah alamat, atur Mikrofon ke Izinkan, lalu coba lagi. Merekam panduan tetap berjalan tanpanya.
+  deniedMessage: Browser Anda memblokir mikrofon untuk Mimik-plus, jadi narasi suara tidak bisa merekam. Buka pengaturan situs dari ikon di kiri bilah alamat, atur Mikrofon ke Izinkan, lalu coba lagi. Merekam panduan tetap berjalan tanpanya.
   retry: Coba lagi
-  privacy: Audio disimpan di memori hanya saat Anda merekam dan dikirim ke penyedia transkripsi yang Anda atur. Mimik tidak pernah menyimpannya.
+  privacy: Audio disimpan di memori hanya saat Anda merekam dan dikirim ke penyedia transkripsi yang Anda atur. Mimik-plus tidak pernah menyimpannya.
 
 aiStatus:
   rejected: "$1 menolak kunci API Anda."
   noCredits: "Akun $1 Anda tidak punya kredit."
-  rateLimited: "$1 membatasi seberapa sering Mimik boleh bertanya."
+  rateLimited: "$1 membatasi seberapa sering Mimik-plus boleh bertanya."
   modelInvalid: "$1 tidak menyediakan model itu untuk akun Anda."
   quota: "Permintaan itu terlalu besar untuk model ini."
-  network: "Mimik tidak bisa menghubungi $1."
+  network: "Mimik-plus tidak bisa menghubungi $1."
   unknown: "$1 menolak permintaan itu."
   actionCheckKey: "Periksa kunci Anda di Pengaturan."
   actionAddCredits: "Tambahkan kredit, lalu periksa kunci lagi."

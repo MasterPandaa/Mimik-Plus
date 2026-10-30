@@ -2,8 +2,8 @@ meta:
   locale: en
 
 app:
-  name: Mimik
-  store_title: "Mimik: Step-by-Step Guides & Tutorials"
+  name: Mimik-plus
+  store_title: "Mimik-plus: Step-by-Step Guides & Tutorials"
   description: "Record any browser workflow as a step-by-step guide. Edit, voice-narrate, export to video, PDF or DOCX. Local-first, open source."
 
 common:
@@ -69,6 +69,9 @@ guidemeCompletion:
 
 recording:
   capturePaused: Capture paused
+  pause: Pause
+  resume: Resume
+  paused: Recording paused
   recording: "Recording \xB7 $1 step"
   recordingPlural: "Recording \xB7 $1 steps"
   readyTitle: Ready to capture!
@@ -82,6 +85,9 @@ recording:
   minutesAgo: "$1m ago"
 
 settings:
+  uiLanguage: "Interface Language"
+  uiLanguageDescription: "Choose the display language for the Mimik-plus extension."
+  autoLanguage: "Auto (System / Browser)"
   title: Settings
   aiDescriptions: AI Descriptions
   provider: Provider
@@ -96,7 +102,7 @@ settings:
   hideKey: Hide key
   aiLanguage: Description Language
   voiceNarration: Voice Narration
-  voiceUsingAiKey: "No voice key is set, so Mimik uses the OpenAI key from AI Descriptions above."
+  voiceUsingAiKey: "No voice key is set, so Mimik-plus uses the OpenAI key from AI Descriptions above."
   aiNoKey: "No API key is set, so steps will use plain rule-based descriptions."
   voiceNoKey: "No API key is set, so your recordings will not be narrated."
   microphone: Microphone
@@ -105,12 +111,12 @@ settings:
   microphoneGrantAccess: Allow microphone access
   microphoneNone: No microphone was found. Plug one in and it will show up here.
   microphoneUnavailable: Unavailable microphone
-  microphoneMissing: The microphone you picked is not available right now, so Mimik will use the system default.
+  microphoneMissing: The microphone you picked is not available right now, so Mimik-plus will use the system default.
   microphoneTest: Test microphone
   microphoneStatusAllowed: Allowed
   microphoneStatusBlocked: Blocked
   microphoneStatusPending: Not allowed yet
-  microphoneBlocked: Your browser is blocking the microphone for Mimik. Open the site settings from the icon at the left of the address bar and set Microphone to Allow.
+  microphoneBlocked: Your browser is blocking the microphone for Mimik-plus. Open the site settings from the icon at the left of the address bar and set Microphone to Allow.
   microphoneUnblockHow: How do I unblock it?
   microphoneTestStop: Stop test
   microphoneTestFailed: That microphone could not be opened. Pick another one and try again.
@@ -125,7 +131,7 @@ settings:
   footerLinePlaceholder: "e.g. Confidential — internal use only"
   footerPresetConfidential: "Confidential — internal use only"
   footerPresetNoDistribute: "Do not distribute"
-  attribution: 'Show "Made with Mimik"'
+  attribution: 'Show "Made with Mimik-plus"'
   saveSettings: Save Settings
   saved: Saved
   validatingKey: "Checking key\u2026"
@@ -142,7 +148,7 @@ settings:
   privacyNotice: "Your keys and audio go only to the provider you pick. Nothing else leaves your browser."
   bugReport: "Found a bug? Report it on GitHub"
   starCtaTitle: "Like what you see?"
-  starCtaMessage: A GitHub star helps others find Mimik and keeps us motivated!
+  starCtaMessage: A GitHub star helps others find Mimik-plus and keeps us motivated!
   starOnGithub: Star on GitHub
   customProviders: Custom providers
   customProvidersHint: "Connect any OpenAI-compatible API, opencode-style: your own base URL, models, and headers."
@@ -456,7 +462,7 @@ exportMenu:
 
 onboarding:
   welcomeBadge: Welcome
-  welcomeTitle: "You've successfully installed Mimik!"
+  welcomeTitle: "You've successfully installed Mimik-plus!"
   welcomeMessage: "With just a few steps, you'll be ready to auto-capture browser workflows and generate step-by-step guides. No account needed \u2014 everything stays in your browser."
   getStarted: Get started
   stepOf: "Step $1 of $2"
@@ -465,9 +471,9 @@ onboarding:
   aiGenerated: AI generated
   aiGeneratedDescription: AI-generated description
   voiceTitle: Talk, then act
-  voiceMessage: Say what you are about to do, then do it. Mimik matches your narration to the action that follows it, so the order matters more than anything else.
+  voiceMessage: Say what you are about to do, then do it. Mimik-plus matches your narration to the action that follows it, so the order matters more than anything else.
   voiceRecordHint: Narration stays off until you turn it on. Use the microphone button in the side panel while recording, so you choose per guide.
-  voiceDataNotice: Your audio is sent to the provider you pick here, using your own API key. Nothing else in Mimik leaves your browser.
+  voiceDataNotice: Your audio is sent to the provider you pick here, using your own API key. Nothing else in Mimik-plus leaves your browser.
   voiceDemoLabel: How narration lands
   voiceDemoSay: You say
   voiceDemoQuote: "Now I'll open the billing settings"
@@ -479,28 +485,28 @@ onboarding:
   screenshotPreview: Screenshot preview
   notEnabled: Not enabled
   categoriesProtected: "$1 categories protected"
-  pinTitle: Pin Mimik
-  pinMessage: Pin the extension to your toolbar for quick access. Click the puzzle icon in Chrome, then pin Mimik.
+  pinTitle: Pin Mimik-plus
+  pinMessage: Pin the extension to your toolbar for quick access. Click the puzzle icon in Chrome, then pin Mimik-plus.
   pinStep1Title: Click the puzzle icon
   pinStep1Sub: In the top-right of your browser toolbar
-  pinStep2Title: Find Mimik
+  pinStep2Title: Find Mimik-plus
   pinStep2Sub: In the extensions dropdown
   pinStep3Title: Click the pin icon
-  pinStep3Sub: Mimik will appear in your toolbar
-  pinScreenshotAlt: Pin Mimik extension
+  pinStep3Sub: Mimik-plus will appear in your toolbar
+  pinScreenshotAlt: Pin Mimik-plus extension
   starTitle: Mind giving us a star?
-  starMessage: "Mimik is free and open source. A star is the easiest way to say thanks, and it helps other people find it."
+  starMessage: "Mimik-plus is free and open source. A star is the easiest way to say thanks, and it helps other people find it."
   starAction: Star on GitHub
   starLater: Maybe later
   doneTitle: "You're all set!"
-  doneMessage: "Mimik is ready to capture your workflows. Click \"Start Capture\" in the extension to record your first guide."
+  doneMessage: "Mimik-plus is ready to capture your workflows. Click \"Start Capture\" in the extension to record your first guide."
   featureAutoCapture: Auto-capture
   featureAIAssist: AI assist
   featureVoice: Voice narration
   featureAnnotate: Annotate & redact
   featureExports: Export anywhere
   featureSmartBlur: Smart blur
-  openMimik: Open Mimik
+  openMimik: Open Mimik-plus
 
 steps:
   pressKey: "Press $1 on $2"
@@ -524,7 +530,7 @@ export:
   endLabel: "GUIDE COMPLETE"
   stepsRange: "Steps $1–$2 of $3"
   stepOf: "Step $1 of $2"
-  madeWith: "Made with Mimik"
+  madeWith: "Made with Mimik-plus"
   created: Created
   source: Source
   step: Step
@@ -566,22 +572,22 @@ voice:
 
 micPermission:
   title: Allow microphone access
-  checkingMessage: Checking whether Mimik already has microphone access...
-  promptingMessage: Your browser is asking for permission. Choose Allow so Mimik can record your narration while you capture a guide. This tab closes on its own.
+  checkingMessage: Checking whether Mimik-plus already has microphone access...
+  promptingMessage: Your browser is asking for permission. Choose Allow so Mimik-plus can record your narration while you capture a guide. This tab closes on its own.
   grantedTitle: Microphone ready
   grantedMessage: Taking you back to what you were doing.
   deniedTitle: Microphone access is blocked
-  deniedMessage: Your browser is blocking the microphone for Mimik, so voice narration cannot record. Open the site settings from the icon at the left of the address bar, set Microphone to Allow, then try again. Capturing guides keeps working without it.
+  deniedMessage: Your browser is blocking the microphone for Mimik-plus, so voice narration cannot record. Open the site settings from the icon at the left of the address bar, set Microphone to Allow, then try again. Capturing guides keeps working without it.
   retry: Try again
-  privacy: Audio is held in memory only while you record and is sent to the transcription provider you configured. Mimik never stores it.
+  privacy: Audio is held in memory only while you record and is sent to the transcription provider you configured. Mimik-plus never stores it.
 
 aiStatus:
   rejected: "$1 rejected your API key."
   noCredits: "Your $1 account has no credits."
-  rateLimited: "$1 is limiting how often Mimik can ask."
+  rateLimited: "$1 is limiting how often Mimik-plus can ask."
   modelInvalid: "$1 does not offer that model to your account."
   quota: "That request was too large for this model."
-  network: "Mimik could not reach $1."
+  network: "Mimik-plus could not reach $1."
   unknown: "$1 refused the request."
   actionCheckKey: "Check your key in Settings."
   actionAddCredits: "Add credits, then check the key again."

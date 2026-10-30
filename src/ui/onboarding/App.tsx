@@ -22,6 +22,7 @@ import {
 import { AI_LANGUAGES, type AILanguageCode } from '@/core/capture/ai/prompts';
 import type { VoiceProvider } from '@/core/capture/voice/transcribe';
 import { localStorage, openSidebar, requestHostPermissions } from '@/lib/browser-api';
+import { useLocale } from '@/lib/i18n';
 import { Input } from '@/ui/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/components/ui/select';
 import CustomProvidersSection from '@/ui/shared/CustomProviders';
@@ -277,6 +278,8 @@ function AISetupStep({ onNext, onSkip, onBack, index, total }: StepProps) {
   const handleLanguageChange = (nextLanguage: AILanguageCode) => {
     setAiLanguage(nextLanguage);
     void localStorage.set({ aiLanguage: nextLanguage });
+    i18n.setLocale?.(nextLanguage);
+    void localStorage.set({ uiLanguage: nextLanguage });
   };
 
   return (
@@ -1134,6 +1137,7 @@ const CONFIG_STEPS =
     : [AISetupStep, VoiceStep, SmartBlurStep, PinExtensionStep, GitHubStarStep];
 
 export default function OnboardingApp() {
+  useLocale();
   const [step, setStep] = useState(0);
 
   const lastStep = CONFIG_STEPS.length + 1;
