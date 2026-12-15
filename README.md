@@ -4,29 +4,29 @@
   </a>
 </p>
 
-<h3 align="center">Click Record. Do the task once. Get an illustrated step-by-step guide.</h3>
+<h3 align="center">Click Record. Do the task once. Get a clear step-by-step guide.</h3>
 
 <p align="center">
-  Free, open-source browser extension for Chrome, Edge, Opera, and Firefox.<br>
-  No account. No cloud uploads. Every screenshot stays on your computer.
+  A free, private browser extension for Chrome, Edge, Opera, and Firefox.<br>
+  No account. No cloud uploads. Every screenshot stays on your computer.<br>
+  <sub>Built on top of the open-source <a href="https://github.com/westpoint-io/mimik"><b>Mimik</b></a> project by Westpoint, with extra languages, AI providers, and browser builds.</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/MasterPandaa/Mimik-Plus/actions/workflows/pr-test.yml"><img src="https://github.com/MasterPandaa/Mimik-Plus/actions/workflows/pr-test.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/MasterPandaa/Mimik-Plus/releases/tag/v1.7.0"><img src="https://img.shields.io/github/package-json/v/MasterPandaa/Mimik-Plus?style=flat-square&label=version" alt="Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/MasterPandaa/Mimik-Plus?style=flat-square" alt="License"></a>
-  <a href="https://github.com/MasterPandaa/Mimik-Plus/releases/tag/v1.3.4"><img src="https://img.shields.io/github/package-json/v/MasterPandaa/Mimik-Plus?style=flat-square&label=version" alt="Version"></a>
-  <img src="https://img.shields.io/badge/Manifest-V3-4F46E5?style=flat-square" alt="Manifest V3">
+  <a href="https://github.com/MasterPandaa/Mimik-Plus/actions/workflows/pr-test.yml"><img src="https://github.com/MasterPandaa/Mimik-Plus/actions/workflows/pr-test.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20Opera-supported-4F46E5?style=flat-square" alt="Chromium">
   <img src="https://img.shields.io/badge/Firefox-supported-4F46E5?style=flat-square" alt="Firefox">
 </p>
 
 <p align="center">
-  <a href="#-install"><b>Download &amp; Install</b></a> &bull;
+  <a href="#-download--install"><b>Download &amp; Install</b></a> &bull;
   <a href="#-screenshots"><b>Screenshots</b></a> &bull;
-  <a href="#-features"><b>Features</b></a> &bull;
-  <a href="#-export-formats"><b>Export</b></a> &bull;
-  <a href="#-privacy"><b>Privacy</b></a> &bull;
-  <a href="#-for-developers"><b>For Developers</b></a>
+  <a href="#-what-you-can-do"><b>Features</b></a> &bull;
+  <a href="#-export--share"><b>Export &amp; Share</b></a> &bull;
+  <a href="#-your-privacy"><b>Privacy</b></a> &bull;
+  <a href="#-credits--attribution"><b>Original Mimik</b></a>
 </p>
 
 <p align="center">
@@ -39,67 +39,48 @@
 
 ---
 
-## Why use Mimik-Plus
+## Why people use Mimik-Plus
 
-Making a how-to guide by hand takes forever. You click, take a screenshot, crop it, draw a box around the button, paste it into a document, and write a caption—ten times in a row.
+Making a how-to guide by hand takes too long. You click, take a screenshot, crop it, draw a box around the button, paste it into a document, and write a caption, ten times in a row.
 
-Mimik-Plus records while you work. Every click and form entry becomes a numbered step with a cropped, highlighted screenshot ready to share as PDF, Word, HTML, Markdown, video, or GIF.
+Mimik-Plus records while you work. Every click and form entry becomes a numbered step with a cropped, highlighted screenshot ready to save as a PDF, Word doc, webpage, narrated video, GIF, or `.mimik` file.
 
-| Without Mimik-Plus | With Mimik-Plus |
+| Doing it by hand | Using Mimik-Plus |
 | :--- | :--- |
-| Screenshot every click, then crop and draw highlights manually | Click once—every step is captured, cropped, and highlighted automatically |
-| Type every instruction from scratch | Captions are written from the page context (rule-based by default, or optional AI) |
-| Upload internal screens to a third-party SaaS | Everything stays in your browser's local storage (IndexedDB). Nothing is uploaded |
-| Pay monthly per seat | MIT licensed and free. Use without an API key, or plug in your own |
-| Start over when one screen changes | Edit, reorder, blur private info, and re-export in place |
+| Screenshot every click, crop it, and draw boxes yourself | Click once. Every step is captured, cropped, and highlighted for you |
+| Write every step description from scratch | Clear instructions are written automatically (offline by default, or with optional AI) |
+| Upload private company screens to a paid cloud tool | Everything stays on your computer. Nothing is uploaded |
+| Pay monthly per team member | Free and open source under MIT. No account or subscription needed |
+| Redo everything when one button moves | Edit, reorder, blur private info, duplicate, and re-export in seconds |
 
-## Who it is for
+## Who it helps
 
 | If you work in | You can use Mimik-Plus to |
 | :--- | :--- |
-| **Customer support & success** | Reply to "how do I do this?" with a clear visual guide in 2 minutes instead of booking a call |
-| **Operations, HR & admin** | Document internal SOPs and new-hire checklists without sending company data to the cloud |
-| **Teaching & training** | Hand out illustrated lessons as PDF, DOCX, or MP4 video |
-| **Engineering, IT & QA** | Write product docs, bug repros, and walkthroughs while running the workflow once |
+| **Customer support** | Answer "how do I do this?" with a visual guide or short video in 2 minutes instead of a 20-minute call |
+| **Operations, HR & admin** | Build onboarding checklists and internal SOPs without sending private data to outside servers |
+| **Teaching & training** | Share illustrated lessons as printable PDFs, Word docs, or narrated MP4 videos |
+| **Product, IT & QA teams** | Document features, bug steps, and team handoffs while doing the task once |
 
-## ⚡ Install
+## ⚡ Download & Install
 
-### Option 1: Download & Install (No Coding Required)
+No coding required. Download the ready-to-use package for your browser from the [v1.7.0 Release page](https://github.com/MasterPandaa/Mimik-Plus/releases/tag/v1.7.0):
 
-Download the ready-to-use package for your browser from the [v1.3.4 Release page](https://github.com/MasterPandaa/Mimik-Plus/releases/tag/v1.3.4):
-
-| Browser | Package |
+| Browser | Download |
 | :--- | :--- |
-| **Google Chrome, Microsoft Edge, Brave** | [Download `mimik-plus-1.3.4-chrome.zip`](https://github.com/MasterPandaa/Mimik-Plus/releases/download/v1.3.4/mimik-plus-1.3.4-chrome.zip) |
-| **Mozilla Firefox** | [Download `mimik-plus-1.3.4-firefox.zip`](https://github.com/MasterPandaa/Mimik-Plus/releases/download/v1.3.4/mimik-plus-1.3.4-firefox.zip) |
-| **Opera / Opera GX** | [Download `mimik-plus-1.3.4-opera.zip`](https://github.com/MasterPandaa/Mimik-Plus/releases/download/v1.3.4/mimik-plus-1.3.4-opera.zip) |
+| **Google Chrome, Microsoft Edge, Brave** | [Download `mimik-plus-1.7.0-chrome.zip`](https://github.com/MasterPandaa/Mimik-Plus/releases/download/v1.7.0/mimik-plus-1.7.0-chrome.zip) |
+| **Opera / Opera GX** | [Download `mimik-plus-1.7.0-opera.zip`](https://github.com/MasterPandaa/Mimik-Plus/releases/download/v1.7.0/mimik-plus-1.7.0-opera.zip) |
+| **Mozilla Firefox** | [Download `mimik-plus-1.7.0-firefox.zip`](https://github.com/MasterPandaa/Mimik-Plus/releases/download/v1.7.0/mimik-plus-1.7.0-firefox.zip) |
 
-**Install in Chrome, Edge, or Brave (takes 30 seconds):**
-1. Unzip the downloaded `.zip` file to a folder you will keep (for example, `Documents/mimik-plus`).
-2. Open `chrome://extensions` (or `edge://extensions`) in your browser.
+**Install in Chrome, Edge, Opera, or Brave (takes 30 seconds):**
+1. Unzip the downloaded `.zip` file into a folder you will keep (for example, `Documents/mimik-plus`).
+2. Open `chrome://extensions` (or `edge://extensions` / `opera://extensions`) in your browser.
 3. Turn on **Developer mode** in the top-right corner.
-4. Click **Load unpacked** and select the unzipped folder.
-5. Pin **Mimik-plus** from the puzzle-piece toolbar menu, open the side panel, and click **Start Capture**.
+4. Click **Load unpacked** and pick the unzipped folder.
+5. Pin **Mimik-plus** from the puzzle-piece toolbar icon, open it, and click **Start Capture**.
 
 **Install in Firefox:**
-Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and pick `manifest.json` inside the unzipped Firefox folder.
-
-<details>
-  <summary><b>Option 2: Build from source (for developers)</b></summary>
-  <br>
-
-Requires Node.js 22 and pnpm 10.
-
-```bash
-git clone https://github.com/MasterPandaa/Mimik-Plus.git
-cd Mimik-Plus
-pnpm install
-pnpm build            # Chrome build -> .output/chrome-mv3
-```
-
-Other targets: `pnpm build:firefox`, `pnpm build:opera`, or `pnpm dev` for live reload.
-
-</details>
+Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and choose `manifest.json` inside the unzipped Firefox folder.
 
 ## 📸 Screenshots
 
@@ -111,21 +92,21 @@ Other targets: `pnpm build:firefox`, `pnpm build:opera`, or `pnpm dev` for live 
   <tr>
     <td align="center" width="50%">
       <img src="assets/screenshots/onboarding-ai.png" alt="AI Descriptions Setup" width="100%">
-      <br><sub><b>AI Descriptions</b> — OpenAI, Gemini, Anthropic, DeepSeek, OpenRouter, or custom endpoints</sub>
+      <br><sub><b>Optional AI Captions</b> — OpenAI, Gemini, Anthropic, DeepSeek, OpenRouter, or custom servers</sub>
     </td>
     <td align="center" width="50%">
       <img src="assets/screenshots/onboarding-voice.jpg" alt="Talk, Then Act Voice Narration Setup" width="100%">
-      <br><sub><b>Voice Narration ("Talk, then act")</b> — OpenAI, Groq, or self-hosted Whisper servers</sub>
+      <br><sub><b>Voice Narration ("Talk, then act")</b> — OpenAI, Groq, or your own Whisper server</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <img src="assets/screenshots/onboarding-blur.png" alt="Smart Blur Sensitive Data Presets" width="100%">
-      <br><sub><b>Smart Blur</b> — Automatic redaction for emails, phones, cards, and custom elements</sub>
+      <br><sub><b>Smart Blur</b> — Hide emails, phone numbers, card numbers, and any element you pick</sub>
     </td>
     <td align="center" width="50%">
       <img src="assets/screenshots/onboarding-done.png" alt="Mimik-Plus Ready to Capture" width="100%">
-      <br><sub><b>5-Step Setup</b> — Local-first onboarding with zero account required</sub>
+      <br><sub><b>5-Step Setup</b> — Private onboarding with no account required</sub>
     </td>
   </tr>
 </table>
@@ -147,85 +128,91 @@ Other targets: `pnpm build:firefox`, `pnpm build:opera`, or `pnpm dev` for live 
   </table>
 </details>
 
-## ✨ Features
+## ✨ What you can do
 
-- **Automatic step capture.** Clicks, typed inputs, and page transitions turn into numbered steps with cropped screenshots. Typing in one field stays grouped into a single step.
-- **Pause and resume.** Pause capture while you open a private tab or set up the next screen, then resume on the same guide.
-- **Smart blur.** Hide emails, phone numbers, credit cards, IP addresses, or any element you click before the screenshot is saved.
-- **Optional AI captions.** Works offline with built-in descriptions, or connect OpenAI, Gemini, Anthropic, DeepSeek, OpenRouter, or a local server (Ollama, LM Studio, vLLM). Only ~50–100 tokens of DOM text are sent—never your screenshots.
-- **Voice narration ("Talk, then act").** Speak while you click to write captions with your voice via OpenAI, Groq, or a self-hosted Whisper-compatible server.
-- **Visual guide editor.** Reorder steps, delete mistakes mid-recording, add arrows or redactions, and manage guides in the side panel or full-page dashboard.
-- **Interactive Guide Me replay.** Replay saved guides directly on live web pages to walk teammates through a workflow.
+- **Automatic step capture.** Clicks, typing, right-clicks, and page changes become numbered steps with cropped screenshots. Typing in one box stays grouped into one clean step.
+- **Pause, resume, or discard.** Pause recording while you check a private tab, resume on the same guide, or discard a draft in one click.
+- **Side Panel or Floating Card.** Keep controls in the browser side panel, or switch to a compact draggable floating card right on the page.
+- **Global keyboard shortcuts.** Use `Alt+Shift+1` (Start/Stop), `Alt+Shift+2` (Pause/Resume), and `Alt+Shift+3` (Capture a step right now) from any tab.
+- **Dark Mode.** Choose System, Light, or Dark appearance across every screen.
+- **Smart Blur privacy.** Automatically blur emails, phone numbers, credit cards, IP addresses, or any element you click before screenshots are saved. Blurred fields stay locked while recording so accidental clicks never expose them.
+- **Optional AI captions & custom instructions.** Works offline out of the box. If you want polished wording, plug in OpenAI, Google Gemini, Anthropic, DeepSeek, OpenRouter, or a local model (Ollama, LM Studio, vLLM), add custom tone rules, and toggle AI separately for steps vs guide summaries. Only short text labels around the button are sent, never your screenshots.
+- **Voice narration & local transcript recovery.** Speak while you click ("Talk, then act") using OpenAI, Groq, or a custom Whisper server. Full spoken transcripts are saved locally on your guide so you can restore a step's wording or delete the transcript anytime.
+- **Fast visual editor.** Reorder long guides easily with the **Contents** panel, duplicate guides or steps, copy selected steps into another guide, replace site hostnames in one edit, and draw arrows or redactions.
+- **Interactive Guide Me replay.** Replay saved guides on live pages to walk a teammate through each click while letting them type their own inputs.
 - **Seven interface languages:** English, Bahasa Indonesia, 简体中文, Español, Português (BR), Français, and Deutsch.
 
-## 📤 Export formats
+## 📤 Export & Share
 
-Every export is generated inside your browser—no server upload required.
+Every file is created right inside your browser with no server upload.
 
 | Format | Best for |
 | :--- | :--- |
-| **HTML** | Single self-contained file with embedded images—double-click to open anywhere |
-| **PDF** | Print-ready A4 handouts and formal SOPs with automatic page breaks |
-| **DOCX** | Editing and sharing in Microsoft Word or Google Docs |
-| **Markdown** | Pasting into Notion, GitHub wikis, or documentation sites |
-| **Video (MP4 / WebM)** | Smooth zoom-and-pan walkthrough clips generated with WebCodecs |
-| **GIF** | Quick animated previews for chat, tickets, and email (Small / Medium / Large presets) |
+| **PDF** | Print-ready A4 handouts and formal SOPs with clean page breaks |
+| **DOCX (Word)** | Editing and collaborating in Microsoft Word or Google Docs |
+| **HTML** | One self-contained webpage file that opens in any browser with a double-click |
+| **Markdown** | Pasting into Notion, GitHub wikis, Confluence, or help centers |
+| **Video (MP4 / WebM)** | Smooth zoom-and-pan walkthrough videos with step number badges and optional AI Voice-Over (OpenAI TTS, ElevenLabs, or custom TTS server) |
+| **GIF** | Quick animated previews with step numbers for chat, tickets, and email |
+| **`.mimik` file** | Sharing editable guides with teammates using Mimik-Plus. Smart Blur is permanently baked into pixels and typed secrets are stripped before saving |
 
-## 🔒 Privacy
+## 🔒 Your privacy
 
-- **Zero backend, zero tracking.** No accounts, no analytics, and no cloud sync.
-- **Local storage only.** Guides and screenshots stay inside your browser's IndexedDB.
-- **Opt-in network calls.** Nothing leaves your device unless you configure an AI caption or voice narration provider with your own API key or local server.
-- **Host permission.** The extension asks for `<all_urls>` so it can record whichever site you choose. You can review the entire source code in this repository before installing.
+- **No account and no tracking.** There is no login, no analytics, and no remote server storing your work.
+- **Everything stays on your device.** Your guides, screenshots, and voice transcripts live locally inside your browser.
+- **Network calls are strictly opt-in.** Nothing leaves your computer unless you choose to connect your own AI, voice transcription, or TTS voice-over key.
+- **Why the extension asks for site access.** Browser extensions need site access so they can record whichever webpage you choose to capture. The full source code is open for anyone to inspect.
 
-## 🛠️ For Developers
+## 🙏 Credits & Attribution
 
-```mermaid
-flowchart LR
-  A["Content script<br/>click / typing / SPA nav"] -->|captureStep| B["Background service worker<br/>xstate machine"]
-  B -->|captureVisibleTab| C[("IndexedDB<br/>Dexie")]
-  B -->|DOM context text| D["Optional AI<br/>step caption"]
-  C --> E["Side panel / Full view editor"]
-  E --> F["HTML · PDF · Markdown · DOCX · Video · GIF"]
-```
+**Mimik-Plus** is an independent, community-maintained fork built on top of **[Mimik](https://github.com/westpoint-io/mimik)** by **[Westpoint](https://mimik.westpoint.io/)**.
 
-### Codebase at a glance
+Full credit and appreciation go to the original Mimik authors and contributors for designing the core capture engine, visual editor, Smart Blur, Guide Me replay, and export pipeline. Mimik-Plus builds on their MIT-licensed foundation to add Bahasa Indonesia & multi-language UI controls, built-in Google Gemini & custom OpenAI-compatible AI/voice servers, Opera MV3 packages, and community-requested refinements.
 
-- `src/core/capture/`: recording pipeline, xstate machine, DOM context extraction, AI captions, and voice transcription.
-- `src/core/export/`: client-side generators for HTML, PDF, Markdown, DOCX, Video, and GIF.
-- `src/core/blur/`: regex presets, DOM scanner, and manual element picker.
-- `src/core/guides/`: types, Dexie IndexedDB schema, snapshots, and CRUD service.
-- `src/entrypoints/`: background service worker, content script, side panel, full view, onboarding, and options.
-- `src/ui/`: React 19, Tailwind CSS v4, and shadcn/ui components.
+If you love this tool, please also support and star the original repository at **[github.com/westpoint-io/mimik](https://github.com/westpoint-io/mimik)**.
 
-**Stack:** WXT (MV3), TypeScript, React 19, Zustand, XState, Dexie, Vercel AI SDK, Vitest, Biome.
+## 🗺️ Good to know
 
-### Development commands
+- Only the visible area of your browser tab is captured per step.
+- Embedded content from other websites (cross-origin frames) cannot be highlighted or scanned by Smart Blur.
+- Video and GIF export speed depends on your browser and available computer memory.
+
+<details>
+  <summary><b>🛠️ For Developers (Build from source, architecture &amp; testing)</b></summary>
+  <br>
+
+Requires Node.js 22 and pnpm 10.
 
 ```bash
-pnpm lint         # Biome check
-pnpm typecheck    # tsc --noEmit
-pnpm test         # Vitest suite
-pnpm test:cov     # Vitest with coverage
+git clone https://github.com/MasterPandaa/Mimik-Plus.git
+cd Mimik-Plus
+pnpm install
+pnpm build            # Chrome -> .output/chrome-mv3
+pnpm build:opera      # Opera -> .output/opera-mv3
+pnpm build:firefox    # Firefox -> .output/firefox-mv3
 ```
 
-GitHub Actions (`pr-test.yml`) runs lint, typecheck, test coverage, and both Chrome and Firefox builds on every push and pull request to `main`.
+**Verification commands:**
 
-## 🗺️ Scope and limits
+```bash
+pnpm lint             # Biome check
+pnpm typecheck        # tsc --noEmit
+pnpm test             # Vitest suite
+pnpm test:cov         # Vitest with coverage
+```
 
-- Capture uses `captureVisibleTab`, so only the visible browser viewport is recorded per step.
-- Cross-origin iframes cannot be highlighted or scanned by Smart Blur.
-- Video and GIF export depend on browser WebCodecs support and available memory.
-- Mimik-Plus creates human-readable guides; it is not an automated browser test runner.
+**Stack:** WXT (Manifest V3), TypeScript, React 19, Tailwind CSS v4, shadcn/ui, Zustand, XState, Dexie (IndexedDB), Vercel AI SDK, mediabunny, gifenc, jsPDF, docx, Vitest, Biome.
 
-## 🤝 Contributing
+**Structure:** `src/core/{capture,blur,export,guides,guideme,screenshot}`, `src/entrypoints/{background,content,sidepanel,fullview,onboarding,options}`, `src/ui/`, `src/stores/`, `src/locales/`.
 
-Contributions, bug reports, and translations are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. Report security issues privately via [SECURITY.md](SECURITY.md).
+</details>
 
-## License
+## 🤝 Contributing & License
 
-MIT. See [LICENSE](LICENSE).
+Bug reports, feature ideas, and translations are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
-Engineered by [@MasterPandaa](https://github.com/MasterPandaa) (Muhammad Luthfi Abdillah) &bull; [Portfolio](https://portofolio-luthfi.up.railway.app) &bull; [LinkedIn](https://www.linkedin.com/in/luthfiabdl/)
+Licensed under the **MIT License** — see [LICENSE](LICENSE).
 
-*Disclaimer: Mimik-Plus is an independent open-source project and is not affiliated with or endorsed by OpenAI, Anthropic, Google, or Mozilla.*
+Maintained by [@MasterPandaa](https://github.com/MasterPandaa) (Muhammad Luthfi Abdillah) &bull; [Portfolio](https://portofolio-luthfi.up.railway.app) &bull; [LinkedIn](https://www.linkedin.com/in/luthfiabdl/)
+
+*Disclaimer: Mimik-Plus is an independent open-source fork of [westpoint-io/mimik](https://github.com/westpoint-io/mimik) and is not affiliated with or endorsed by Westpoint, OpenAI, Anthropic, ElevenLabs, Google, or Mozilla.*
