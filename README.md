@@ -1,159 +1,212 @@
 <p align="center">
   <a href="https://github.com/MasterPandaa/Mimik-Plus">
-    <img src="assets/banner.svg" alt="Mimik-Plus Official Hero Banner" width="100%">
+    <img src="assets/banner.svg" alt="Mimik-Plus: record a workflow, get a step-by-step guide" width="100%">
   </a>
 </p>
 
+<h3 align="center">Click Record. Do the task once. Get an illustrated step-by-step guide.</h3>
+
 <p align="center">
-  <b>Automated Browser Persona & Session Recorder Extension</b>
+  Open-source Chrome extension that turns any browser workflow into an annotated tutorial.<br>
+  No backend. No account. Your screenshots never leave the browser.
 </p>
 
 <p align="center">
-  <a href="#-quickstart"><b>⚡ Quickstart</b></a> &nbsp;&bull;&nbsp;
-  <a href="#-core-features"><b>✨ Features</b></a> &nbsp;&bull;&nbsp;
-  <a href="#-architecture--system-design"><b>🏛️ Architecture</b></a> &nbsp;&bull;&nbsp;
-  <a href="#-benchmarks--security"><b>📊 Benchmarks</b></a> &nbsp;&bull;&nbsp;
-  <a href="#-contributing"><b>🤝 Contributing</b></a>
+  <a href="https://github.com/MasterPandaa/Mimik-Plus/actions/workflows/pr-test.yml"><img src="https://github.com/MasterPandaa/Mimik-Plus/actions/workflows/pr-test.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/MasterPandaa/Mimik-Plus?style=flat-square" alt="License"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/github/package-json/v/MasterPandaa/Mimik-Plus?style=flat-square&label=version" alt="Version"></a>
+  <img src="https://img.shields.io/badge/Manifest-V3-4F46E5?style=flat-square" alt="Manifest V3">
+  <img src="https://img.shields.io/badge/Chrome-118%2B-4F46E5?style=flat-square" alt="Chrome 118+">
+  <img src="https://img.shields.io/badge/Firefox-supported-4F46E5?style=flat-square" alt="Firefox">
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f.svg?style=flat-square" alt="License"></a>
-  <img src="https://img.shields.io/badge/Status-Production--Ready-2ea44f?style=flat-square" alt="Status">
-  <img src="https://img.shields.io/badge/Tests-Passing-brightgreen?style=flat-square" alt="Tests">
-  <img src="https://img.shields.io/badge/Security-SAST%20Audited-blue?style=flat-square" alt="Security">
-  <img src="https://img.shields.io/badge/Telemetry-Zero%20External-lightgrey?style=flat-square" alt="Privacy">
+  <a href="#-quickstart"><b>Quickstart</b></a> &bull;
+  <a href="#-screenshots"><b>Screenshots</b></a> &bull;
+  <a href="#-features"><b>Features</b></a> &bull;
+  <a href="#-how-it-works"><b>How it works</b></a> &bull;
+  <a href="#-export-formats"><b>Export</b></a> &bull;
+  <a href="#-codebase-at-a-glance"><b>Codebase</b></a> &bull;
+  <a href="#-contributing"><b>Contributing</b></a>
 </p>
-
----
-
-## 📖 Overview & Entity Pitch
-
-**Mimik-Plus** is a manifest v3 browser automation extension engineered for synthetic session playback, behavioral persona emulation, and web interaction capture.
-
-> [!NOTE]
-> This project is maintained under the **MasterPandaa Engineering Lab** ecosystem, strictly adhering to anti-slop technical documentation standards, deterministic test verification, and clean architecture.
-
----
-
-## 🌟 The Problem vs The Solution
-
-| Dimensi | Pendekatan Konvensional | Pendekatan Mimik-Plus |
-| :--- | :--- | :--- |
-| **Workflow Efficiency** | ❌ Manual repetition of complex multi-step browser workflows across development, staging, and QA environments. | ⚡ **Records user DOM events and executes automated, reproducible session replays with variable timing and payload parameters.** |
-| **Operational Reliability** | ⚠️ Static automation scripts break when dynamic CSS classes or async DOM mutations shift. | 🎯 **Heuristic DOM selector engine combines ID, XPath, semantic tags, and aria-labels for resilient element targeting.** |
-| **Privacy & Security** | 🔓 Automation extensions that harvest user keystrokes and transmit sensitive cookies to external servers. | 🛡️ **100% client-side execution with zero telemetry and strictly isolated local storage persistence.** |
-| **Developer Experience** | 🐌 Heavyweight external test runners requiring complex Node.js runtime environments for simple task automation. | 🚀 **Zero external dependencies: loads directly as an unpacked extension in Chrome, Edge, and Brave.** |
-
----
-
-## ✨ Core Features
-
-1. **DOM Interaction Recorder** (`Event Listener Interceptor`):
-   - Captures clicks, inputs, scrolls, and navigation events with millisecond-precision timestamps.
-
-2. **Resilient Element Resolution** (`Multi-Strategy DOM Matcher`):
-   - Resolves elements using hierarchical selector cascades to withstand UI layout refactoring.
-
-3. **Configurable Playback Profiles** (`Deterministic Execution Engine`):
-   - Allows playback throttling, loop counts, and variable delays to simulate natural human usage.
-
-4. **Session Export & Import** (`JSON Workflow Format`):
-   - Exports recorded action matrices for distribution across engineering teams and QA runners.
-
----
-
-## 🏛️ Architecture & System Design
 
 <p align="center">
-  <img src="assets/banner-architecture.svg" alt="Mimik-Plus Architecture & System Design Banner" width="100%">
+  <a href="README.id.md">Bahasa Indonesia</a> &bull;
+  <a href="README.zh-CN.md">简体中文</a> &bull;
+  <a href="README.es.md">Español</a> &bull;
+  <a href="README.fr.md">Français</a> &bull;
+  <a href="README.pt-BR.md">Português (BR)</a>
 </p>
 
-The system follows a modular pipeline ensuring clear separation of concerns, testability, and deterministic performance.
-
-### Component Breakdown
-
-| Komponen | Layer | Teknologi | Peran & Deskripsi Teknis |
-| :--- | :--- | :--- | :--- |
-| **Entry Point** | Interface | `Manifest V3 Action Popup` | Handles user interaction, input validation, and request routing |
-| **Core Engine** | Business Logic | `DOM Event Synthesis Engine` | Executes core state processing, computational logic, and transformations |
-| **Data Layer** | Persistence | `chrome.storage.local Store` | Manages transactional data storage, caching, and state integrity |
-| **Security Gate** | Audit & Guard | `Content Security Policy Strict` | Enforces input sanitization, access boundaries, and zero telemetry |
-
 ---
+
+## Why Mimik-Plus
+
+Writing a how-to means screenshotting every click, cropping, annotating, and typing captions. A 10-step process costs an hour.
+
+| Without Mimik-Plus | With Mimik-Plus |
+| :--- | :--- |
+| Take a screenshot after every click, then crop and annotate by hand | Every click and typed field becomes a step with an auto-cropped, highlighted screenshot |
+| Write each caption yourself | Captions are generated from the page's DOM context (optional AI, or rule-based fallback) |
+| Upload recordings to a SaaS and hope the data is safe | Everything is stored in your browser's IndexedDB. Nothing is uploaded |
+| Pay per seat for a guide tool | MIT licensed, bring your own API key or use none |
+| Re-record when the guide goes stale | Edit steps in place, blur sensitive data, re-export |
+
+## Who it is for
+
+| You are | You use it to |
+| :--- | :--- |
+| Support or customer-success engineer | Answer "how do I...?" with a guide instead of a call |
+| Developer or technical writer | Produce docs and onboarding walkthroughs in minutes |
+| IT, ops, or QA | Document internal procedures without sending screens to a third party |
+| Educator or trainer | Hand out illustrated lessons as PDF, DOCX, or video |
+
+## 📸 Screenshots
+
+<p align="center">
+  <img src="assets/screenshots/dashboard-and-sidepanel.png" alt="Mimik-Plus Full-View Dashboard and Side Panel" width="100%">
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/screenshots/onboarding-ai.png" alt="AI Descriptions Setup" width="100%">
+      <br><sub><b>AI Descriptions</b> — OpenAI, Gemini, Anthropic, DeepSeek, OpenRouter, or custom endpoints</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/screenshots/onboarding-voice.jpg" alt="Talk, Then Act Voice Narration Setup" width="100%">
+      <br><sub><b>Voice Narration ("Talk, then act")</b> — OpenAI, Groq, or self-hosted Whisper servers</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/screenshots/onboarding-blur.png" alt="Smart Blur Sensitive Data Presets" width="100%">
+      <br><sub><b>Smart Blur</b> — Automatic regex redaction for emails, phones, cards, and custom elements</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/screenshots/onboarding-done.png" alt="Mimik-Plus Ready to Capture" width="100%">
+      <br><sub><b>5-Step Setup</b> — Local-first onboarding with zero account required</sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+  <summary>View Welcome &amp; Extension Pinning screens</summary>
+  <br>
+  <table>
+    <tr>
+      <td align="center" width="50%">
+        <img src="assets/screenshots/onboarding-welcome.jpg" alt="Mimik-Plus Welcome Screen" width="100%">
+        <br><sub><b>Welcome</b></sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="assets/screenshots/onboarding-pin.png" alt="Pin Mimik-Plus to Chrome Toolbar" width="100%">
+        <br><sub><b>Pin to Toolbar</b></sub>
+      </td>
+    </tr>
+  </table>
+</details>
+
+## ✨ Features
+
+- **Automatic capture.** Clicks, typing sessions, and SPA navigation are recorded as steps, each with a screenshot.
+- **Pause and resume** while you prepare the next action (v1.3.4).
+- **Smart blur.** Regex presets, a DOM scanner, and a manual element picker redact emails, tokens, and other sensitive text before export.
+- **Optional AI captions.** Connect OpenAI, Gemini, Anthropic, DeepSeek, OpenRouter, or any custom OpenAI-compatible endpoint (Ollama, LM Studio, vLLM). The model receives roughly 50 to 100 tokens of DOM text per step, not screenshots.
+- **Voice narration.** Narrate steps live while recording via OpenAI, Groq, or a custom Whisper-compatible server.
+- **Editor.** Reorder, edit, annotate, and re-blur steps in the side panel or the full-page dashboard.
+- **Seven UI languages:** en, id, zh-CN, es, pt-BR, fr, de.
+- **Chrome and Firefox builds** from one codebase ([WXT](https://wxt.dev)).
 
 ## ⚡ Quickstart
 
-### Prasyarat Sistem
-- Google Chrome >= 115, Microsoft Edge, or Chromium-based browser
-- Node.js >= 18.0 (for development build)
+Requires Node.js 22 and pnpm 10.
 
-### 1. Kloning & Pemasangan Dependensi
 ```bash
 git clone https://github.com/MasterPandaa/Mimik-Plus.git
 cd Mimik-Plus
-npm install
-npm run build
+pnpm install
+pnpm build            # Chrome build is written to .output/chrome-mv3
 ```
 
-### 2. Konfigurasi Lingkungan
+1. Open `chrome://extensions` and enable **Developer mode**.
+2. Click **Load unpacked** and select `.output/chrome-mv3`.
+3. Open the side panel, press **Start Capture**, do your workflow, then stop.
+
+Firefox: `pnpm build:firefox`. Live development: `pnpm dev`.
+
+## 🔬 How it works
+
+```mermaid
+flowchart LR
+  A["Content script<br/>click / typing / SPA nav"] -->|captureStep| B["Background service worker<br/>xstate machine"]
+  B -->|captureVisibleTab| C[("IndexedDB<br/>Dexie")]
+  B -->|DOM context text| D["Optional AI<br/>step caption"]
+  C --> E["Side panel / Full view editor"]
+  E --> F["HTML · PDF · Markdown · DOCX · Video · GIF"]
+```
+
+- Capture work runs through a single-concurrency queue, and the hover ring is hidden before each screenshot so it never appears in the result.
+- A typing session on one field collapses into one step.
+- The capture state machine survives service-worker restarts through a persisted snapshot.
+
+## 📤 Export formats
+
+| Format | Notes |
+| :--- | :--- |
+| HTML | Self-contained, base64 images, inline CSS |
+| PDF | A4 portrait, automatic page breaks |
+| Markdown | Images embedded as data URLs |
+| DOCX | Word-compatible, lazy-loaded |
+| Video | MP4 (H.264) via WebCodecs, WebM (VP9) fallback |
+| GIF | Small, Medium, or Large presets to keep file size sane |
+
+All exports are generated client-side.
+
+## 🔒 Privacy
+
+- No backend, no account, no analytics.
+- Guides and screenshots live in browser-local IndexedDB.
+- The only outbound requests are the optional AI caption or voice narration calls, sent to the provider you configure with your own key or local server. AI captions send DOM text rather than screenshots.
+- The extension requests `<all_urls>` host access so it can record on any page you choose. Review the source before granting it.
+
+## 📂 Codebase at a glance
+
+- `src/core/capture/`: recording pipeline, xstate machine, DOM context extraction, AI caption code.
+- `src/core/export/`: one generator per export format.
+- `src/core/blur/`: redaction presets, scanner, element picker.
+- `src/core/guides/`: types, Dexie schema, CRUD service.
+- `src/entrypoints/`: background worker, content script, side panel, full view, onboarding, options.
+- `src/ui/`: React 19, Tailwind CSS v4, shadcn/ui components.
+
+Stack: WXT, TypeScript, React, Zustand, Dexie, Vercel AI SDK, Vitest, Biome.
+
+## 🧪 Development
+
 ```bash
-# Open chrome://extensions
-# Enable 'Developer mode'
-# Click 'Load unpacked' and select the 'dist' directory
+pnpm lint         # Biome
+pnpm typecheck    # tsc --noEmit
+pnpm test         # Vitest
+pnpm test:cov     # with coverage
 ```
 
-### 3. Menjalankan Aplikasi
-```bash
-# Open target web page
-# Click Mimik-Plus mascot in toolbar
-# Click 'Record' to capture actions or 'Play' to execute saved sequences
-```
-Akses layanan pada `chrome://extensions`.
+CI (`pr-test.yml`) runs lint, typecheck, coverage, and both Chrome and Firefox builds on every push and pull request to `main`. The badge above reflects the live status.
 
----
+## 🗺️ Scope and limits
 
-## 📊 Benchmarks & Security Assurance
+- Capture uses `captureVisibleTab`, so only the visible viewport is recorded per step.
+- Content inside cross-origin iframes is not highlighted.
+- Video and GIF export depend on browser WebCodecs and available memory.
+- Mimik-Plus builds guides; it is not a test-automation runner.
 
-- ⚡ **Execution Performance**: `Under 5MB memory footprint, sub-1ms event interception overhead, 100% local data privacy.`
-- 🛡️ **SAST Security Clearance**: Audited against common vulnerability patterns (OWASP Top 10 / Bandit / Semgrep). High/Critical Vulnerabilities: 0.
-- 🔒 **Data Privacy**: Local-first or strictly isolated operational context with zero undisclosed external telemetry.
+## 🤝 Contributing
 
----
+Contributions, feedback, and issue reports are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), then open an issue or a pull request. Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
-## 📦 Directory Structure
+## License
 
-```text
-Mimik-Plus/
-├── assets/
-│   ├── banner.svg                  # Official Hero Banner with Mimik Robot Mascot
-│   └── banner-architecture.svg     # Architecture & DOM Event Loop Banner
-├── src/
-│   ├── background/                 # Manifest V3 service worker scripts
-│   ├── content/                    # Content scripts injected into active pages
-│   ├── popup/                      # Extension control panel React/TypeScript UI
-│   └── core/                       # DOM recording and event synthesis engine
-├── manifest.json                   # Chrome Extension Manifest V3 configuration
-├── vite.config.ts                  # Vite build bundler configuration
-└── README.md                       # Official technical documentation
-```
+MIT. See [LICENSE](LICENSE).
 
----
+Engineered by [@MasterPandaa](https://github.com/MasterPandaa) (Muhammad Luthfi Abdillah) &bull; [Portfolio](https://portofolio-luthfi.up.railway.app) &bull; [LinkedIn](https://www.linkedin.com/in/luthfiabdl/)
 
-## 🤝 Contributing & Community
-
-Contributions, issue reports, and technical discussions are welcome:
-1. Fork the repository.
-2. Create a feature branch (`git checkout -b feature/NewFeature`).
-3. Commit your changes (`git commit -m "feat: Implement new capability"`).
-4. Push to your branch (`git push origin feature/NewFeature`).
-5. Open a Pull Request with verifiable test evidence.
-
----
-
-## 📄 License & Maintainer
-
-Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for complete terms.
-
-Engineered and maintained by:  
-**Muhammad Luthfi Abdillah** ([@MasterPandaa](https://github.com/MasterPandaa))  
-[Portfolio](https://portofolio-luthfi.up.railway.app) &bull; [LinkedIn](https://www.linkedin.com/in/luthfiabdl/) &bull; [Kaggle](https://www.kaggle.com/pandaa12) &bull; [Email](mailto:luthfiabd.14@gmail.com)
+*Disclaimer: Mimik-Plus is an independent open-source project and is not affiliated with or endorsed by OpenAI, Anthropic, Google, or Mozilla.*

@@ -2,17 +2,22 @@
 
 All notable changes to Mimik-plus will be documented in this file.
 
-## [1.3.4] - 2026-10-30
+```mermaid
+flowchart LR
+    v11["v1.1 - v1.2<br/>Gemini & Custom AI"] --> v13["v1.3.0 - v1.3.3<br/>Live Edit, Opera & i18n"] --> v134["v1.3.4 (Latest)<br/>Pause/Resume, Custom Voice & Brand"]
+```
 
-### Added
-- **Pause & Resume Recording**:
-  - Added native capture state machine `PAUSED` state (`CaptureState.PAUSED`) in `src/core/capture/machine.ts` with support for `PAUSE_RECORDING` and `RESUME_RECORDING`.
-  - Integrated extension messaging endpoints `pauseRecording` and `resumeRecording` in background service worker.
-  - Content scripts suspend event listeners, hover rings, and action recording during pause via `broadcastStopCapture()`, and cleanly re-attach upon resume via `broadcastStartCapture(guideId)`.
-  - Interactive Pause / Resume toggle button in sidepanel bottom bar with `Pause` / `Play` Lucide icons, accessible tooltips, and distinct amber active styling.
-  - Dynamic top status pill with steady amber dot and localized "Recording paused" / "Perekaman dijeda" text.
-  - Complete internationalization across all 7 supported locales (`en`, `id`, `zh-CN`, `de`, `es`, `fr`, `pt-BR`).
-  - Unit test coverage for state machine transitions and `RecordingView` optimistic toggling.
+## [1.3.4] - 2026-12-15
+
+### Added & Optimized
+- **Pause & Resume Recording**: Added `CaptureState.PAUSED`, `pauseRecording`/`resumeRecording` messaging, content script listener suspension, sidepanel Pause/Resume toggle, amber status pill, and 7-locale translations.
+- **Custom Voice Narration Servers & Models**: Added `custom` provider (`baseUrl`), per-provider model overrides, and `VOICE_CUSTOM_PROVIDER` validation across onboarding Step 2, Settings, and the transcription pipeline.
+- **Rebranded Mascot & Icon Identity**: Centered default Mimik over a bold `+` backdrop across `mascot.svg`, `icon*.png`, `mimik-mark.png`, `pin-screenshot.png`, hero banner, and UI components.
+- **Repository Craft & Community Health**: Rebuilt `README.md` with workspace/onboarding screenshots, added `SECURITY.md` and `CODE_OF_CONDUCT.md`, and updated `CONTRIBUTING.md`.
+
+### Fixed & Cleaned
+- **Onboarding Test Suite**: Added missing `useLocale`, `useI18n`, and `UI_LANGUAGES` exports to the `#i18n` mock in `vitest.setup.ts`, restoring 100% test pass rate across all 88 test files.
+- **Shared UI Components**: Removed duplicated local mascot SVG in `sidepanel/App.tsx` and unified voice endpoint fields into `VoiceEndpointFields.tsx`.
 
 ## [1.3.3] - 2026-10-20
 

@@ -19,8 +19,8 @@ You represent that you have the right to submit the contribution and that it doe
 ### Install
 
 ```bash
-git clone https://github.com/westpoint-io/mimik.git
-cd mimik
+git clone https://github.com/MasterPandaa/Mimik-Plus.git
+cd Mimik-Plus
 pnpm install
 ```
 
@@ -161,4 +161,4 @@ Open an issue with:
 - Steps to reproduce
 - Browser + version (Chrome / Firefox)
 - Screenshots if relevant
-- Any errors from the extension console (`chrome://extensions` → Mimik → "service worker" → Console, or Firefox `about:debugging` → Inspect)
+- Any errors from the extension console (`chrome://extensions` → Mimik-plus → "service worker" → Console, or Firefox `about:debugging` → Inspect)
