@@ -63,6 +63,8 @@ export interface VoiceTranscriptionSettings {
   provider: VoiceProvider;
   apiKey: string;
   language?: string;
+  model?: string;
+  baseUrl?: string;
 }
 
 export interface VoiceStopRequest extends VoiceEnvelope {

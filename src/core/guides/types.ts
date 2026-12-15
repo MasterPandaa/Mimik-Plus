@@ -76,6 +76,8 @@ export interface Settings {
   voiceEnabled: boolean;
   voiceProvider: VoiceProvider;
   voiceApiKey: string;
+  voiceModel: string;
+  voiceBaseUrl: string;
   voiceMicrophoneId: string;
   voiceLanguage: string;
   blurPresets: Record<string, boolean>;

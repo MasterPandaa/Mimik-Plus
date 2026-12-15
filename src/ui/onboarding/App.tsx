@@ -28,6 +28,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import CustomProvidersSection from '@/ui/shared/CustomProviders';
 import { KeyStatusNote, KeyWarningNote, ModelList, SecretInput, useKeyCheck } from '@/ui/shared/key-check';
 import MicrophonePicker from '@/ui/shared/MicrophonePicker';
+import VoiceEndpointFields from '@/ui/shared/VoiceEndpointFields';
 
 interface StepProps {
   onNext: () => void;
@@ -53,6 +54,19 @@ const BLUR_PRESET_I18N: Record<PresetKey, string> = {
 function MascotLarge({ size = 280 }: { size?: number }) {
   return (
     <svg viewBox="0 0 200 200" width={size} height={size}>
+      <defs>
+        <clipPath id="onb-ds">
+          <path d="M30 95 L170 60 L170 95 Z" />
+        </clipPath>
+        <linearGradient id="onb-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#E0E7FF" />
+          <stop offset="100%" stopColor="#C7D2FE" />
+        </linearGradient>
+        <linearGradient id="onb-plus" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#818CF8" />
+          <stop offset="100%" stopColor="#6366F1" />
+        </linearGradient>
+      </defs>
       <circle cx="40" cy="70" r="4" fill="#818CF8" style={{ animation: 'sparkle 1.5s ease-in-out infinite' }} />
       <circle cx="165" cy="60" r="3.5" fill="#818CF8" style={{ animation: 'sparkle 1.5s ease-in-out infinite 0.3s' }} />
       <circle cx="42" cy="155" r="3" fill="#A5B4FC" style={{ animation: 'sparkle 1.5s ease-in-out infinite 0.6s' }} />
@@ -63,14 +77,20 @@ function MascotLarge({ size = 280 }: { size?: number }) {
         fill="#818CF8"
         style={{ animation: 'sparkle 1.5s ease-in-out infinite 0.9s' }}
       />
-      <circle cx="100" cy="110" r="55" fill="#C7D2FE" />
-      <rect x="55" y="110" width="90" height="44" rx="5" fill="#1E1B4B" />
-      <path d="M55 110 L55 98 Q55 80 100 80 Q145 80 145 98 L145 110Z" fill="#3730A3" />
-      <path d="M55 110 L55 98 Q55 80 100 80 Q145 80 145 98 L145 110Z" fill="#4F46E5" />
-      <rect x="55" y="109" width="90" height="2" fill="#C7D2FE" />
-      <path d="M80 128 Q86 120 92 128" stroke="#C7D2FE" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-      <path d="M108 128 Q114 120 120 128" stroke="#C7D2FE" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-      <path d="M90 140 Q100 148 110 140" stroke="#C7D2FE" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      <circle cx="100" cy="105" r="64" fill="url(#onb-bg)" />
+      <g fill="url(#onb-plus)">
+        <rect x="83" y="48" width="34" height="114" rx="10" />
+        <rect x="43" y="88" width="114" height="34" rx="10" />
+      </g>
+      <g transform="translate(100, 105) scale(0.56) translate(-100, -111.5)">
+        <rect x="30" y="95" width="140" height="68" rx="6" fill="#1E1B4B" />
+        <path d="M30 95 L30 80 Q30 60, 100 60 Q170 60, 170 80 L170 95 Z" fill="#3730A3" />
+        <path d="M30 95 L30 80 Q30 60, 100 60 Q170 60, 170 80 L170 95 Z" fill="#4F46E5" clipPath="url(#onb-ds)" />
+        <rect x="30" y="93" width="140" height="3.5" fill="#C7D2FE" />
+        <path d="M68 122 Q76 112 84 122" stroke="#C7D2FE" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path d="M116 122 Q124 112 132 122" stroke="#C7D2FE" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path d="M84 138 Q100 148 116 138" stroke="#C7D2FE" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      </g>
       <style>{`@keyframes sparkle{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}`}</style>
     </svg>
   );
@@ -546,15 +566,22 @@ function AISetupStep({ onNext, onSkip, onBack, index, total }: StepProps) {
 function VoiceStep({ onNext, onSkip, onBack, index, total }: StepProps) {
   const [provider, setProvider] = useState<VoiceProvider>('openai');
   const [apiKey, setApiKey] = useState('');
+  const [model, setModel] = useState('');
+  const [baseUrl, setBaseUrl] = useState('');
   const [microphoneId, setMicrophoneId] = useState('');
 
   useEffect(() => {
     const load = () =>
-      localStorage.get(['voiceProvider', 'voiceApiKey', 'voiceMicrophoneId']).then((stored) => {
-        if (stored.voiceProvider === 'openai' || stored.voiceProvider === 'groq') setProvider(stored.voiceProvider);
-        if (typeof stored.voiceApiKey === 'string') setApiKey(stored.voiceApiKey);
-        if (typeof stored.voiceMicrophoneId === 'string') setMicrophoneId(stored.voiceMicrophoneId);
-      });
+      localStorage
+        .get(['voiceProvider', 'voiceApiKey', 'voiceModel', 'voiceBaseUrl', 'voiceMicrophoneId'])
+        .then((stored) => {
+          if (stored.voiceProvider === 'openai' || stored.voiceProvider === 'groq' || stored.voiceProvider === 'custom')
+            setProvider(stored.voiceProvider);
+          if (typeof stored.voiceApiKey === 'string') setApiKey(stored.voiceApiKey);
+          if (typeof stored.voiceModel === 'string') setModel(stored.voiceModel);
+          if (typeof stored.voiceBaseUrl === 'string') setBaseUrl(stored.voiceBaseUrl);
+          if (typeof stored.voiceMicrophoneId === 'string') setMicrophoneId(stored.voiceMicrophoneId);
+        });
 
     void load();
     const onVisible = () => {
@@ -571,7 +598,18 @@ function VoiceStep({ onNext, onSkip, onBack, index, total }: StepProps) {
 
   const handleProviderChange = (nextProvider: VoiceProvider) => {
     setProvider(nextProvider);
-    void localStorage.set({ voiceProvider: nextProvider });
+    setModel('');
+    void localStorage.set({ voiceProvider: nextProvider, voiceModel: '' });
+  };
+
+  const handleModelChange = (nextModel: string) => {
+    setModel(nextModel);
+    void localStorage.set({ voiceModel: nextModel });
+  };
+
+  const handleBaseUrlChange = (nextUrl: string) => {
+    setBaseUrl(nextUrl);
+    void localStorage.set({ voiceBaseUrl: nextUrl });
   };
 
   const handleApiKeyChange = (nextKey: string) => {
@@ -604,6 +642,7 @@ function VoiceStep({ onNext, onSkip, onBack, index, total }: StepProps) {
                   <SelectContent>
                     <SelectItem value="openai">OpenAI</SelectItem>
                     <SelectItem value="groq">Groq</SelectItem>
+                    <SelectItem value="custom">{i18n.t('settings.customProviders')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -619,6 +658,15 @@ function VoiceStep({ onNext, onSkip, onBack, index, total }: StepProps) {
                 />
               </div>
             </div>
+
+            <VoiceEndpointFields
+              key={provider}
+              provider={provider}
+              model={model}
+              baseUrl={baseUrl}
+              onModelChange={handleModelChange}
+              onBaseUrlChange={handleBaseUrlChange}
+            />
 
             <MicrophonePicker
               value={microphoneId}
@@ -939,6 +987,19 @@ function PinExtensionStep({ onNext, onBack, index, total }: StepProps) {
 function MascotWithStar({ size = 300 }: { size?: number }) {
   return (
     <svg viewBox="0 0 200 200" width={size} height={size}>
+      <defs>
+        <clipPath id="star-ds">
+          <path d="M30 95 L170 60 L170 95 Z" />
+        </clipPath>
+        <linearGradient id="star-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#E0E7FF" />
+          <stop offset="100%" stopColor="#C7D2FE" />
+        </linearGradient>
+        <linearGradient id="star-plus" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#818CF8" />
+          <stop offset="100%" stopColor="#6366F1" />
+        </linearGradient>
+      </defs>
       <circle cx="34" cy="96" r="4" fill="#818CF8" style={{ animation: 'sparkle 1.5s ease-in-out infinite' }} />
       <circle cx="168" cy="86" r="3.5" fill="#818CF8" style={{ animation: 'sparkle 1.5s ease-in-out infinite 0.5s' }} />
       <circle cx="46" cy="30" r="3" fill="#A5B4FC" style={{ animation: 'sparkle 1.5s ease-in-out infinite 0.9s' }} />
@@ -948,13 +1009,20 @@ function MascotWithStar({ size = 300 }: { size?: number }) {
           fill="#FACC15"
         />
       </g>
-      <circle cx="100" cy="110" r="55" fill="#C7D2FE" />
-      <rect x="55" y="110" width="90" height="44" rx="5" fill="#1E1B4B" />
-      <path d="M55 110 L55 98 Q55 80 100 80 Q145 80 145 98 L145 110Z" fill="#4F46E5" />
-      <rect x="55" y="109" width="90" height="2" fill="#C7D2FE" />
-      <path d="M80 128 Q86 120 92 128" stroke="#C7D2FE" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-      <path d="M108 128 Q114 120 120 128" stroke="#C7D2FE" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-      <path d="M90 140 Q100 149 110 140" stroke="#C7D2FE" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      <circle cx="100" cy="120" r="60" fill="url(#star-bg)" />
+      <g fill="url(#star-plus)">
+        <rect x="83" y="65" width="34" height="110" rx="10" />
+        <rect x="45" y="103" width="110" height="34" rx="10" />
+      </g>
+      <g transform="translate(100, 120) scale(0.54) translate(-100, -111.5)">
+        <rect x="30" y="95" width="140" height="68" rx="6" fill="#1E1B4B" />
+        <path d="M30 95 L30 80 Q30 60, 100 60 Q170 60, 170 80 L170 95 Z" fill="#3730A3" />
+        <path d="M30 95 L30 80 Q30 60, 100 60 Q170 60, 170 80 L170 95 Z" fill="#4F46E5" clipPath="url(#star-ds)" />
+        <rect x="30" y="93" width="140" height="3.5" fill="#C7D2FE" />
+        <path d="M68 122 Q76 112 84 122" stroke="#C7D2FE" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path d="M116 122 Q124 112 132 122" stroke="#C7D2FE" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path d="M84 138 Q100 148 116 138" stroke="#C7D2FE" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      </g>
     </svg>
   );
 }

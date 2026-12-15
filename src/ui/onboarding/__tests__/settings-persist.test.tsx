@@ -90,4 +90,32 @@ describe('onboarding keeps what was typed', () => {
 
     await waitFor(() => expect(apiKeyField().value).toBe('sk-set-in-settings'));
   });
+
+  it('persists base URL and model for a custom narration server', async () => {
+    store.voiceProvider = 'custom';
+    await goToStep('onboarding.voiceTitle');
+
+    const baseUrlInput = (await screen.findByLabelText('settings.baseUrl')) as HTMLInputElement;
+    const modelInput = screen.getByLabelText('settings.model') as HTMLInputElement;
+
+    fireEvent.change(baseUrlInput, { target: { value: 'http://localhost:8000/v1' } });
+    fireEvent.change(modelInput, { target: { value: 'faster-whisper-small' } });
+
+    await waitFor(() => {
+      expect(store.voiceBaseUrl).toBe('http://localhost:8000/v1');
+      expect(store.voiceModel).toBe('faster-whisper-small');
+    });
+  });
+
+  it('shows and persists a custom model override for a built-in voice provider', async () => {
+    store.voiceProvider = 'openai';
+    store.voiceModel = 'whisper-large-custom';
+    await goToStep('onboarding.voiceTitle');
+
+    const modelInput = (await screen.findByLabelText('settings.model')) as HTMLInputElement;
+    expect(modelInput.value).toBe('whisper-large-custom');
+
+    fireEvent.change(modelInput, { target: { value: 'whisper-tuned' } });
+    await waitFor(() => expect(store.voiceModel).toBe('whisper-tuned'));
+  });
 });

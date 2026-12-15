@@ -109,11 +109,30 @@ describe('hasVoiceApiKey', () => {
     expect(hasVoiceApiKey({ voiceProvider: 'groq', aiApiKey: 'sk-ai' })).toBe(false);
     expect(hasVoiceApiKey({})).toBe(false);
   });
+
+  it('treats a custom server with a base URL as configured even without a key', () => {
+    expect(hasVoiceApiKey({ voiceProvider: 'custom', voiceBaseUrl: 'http://localhost:8000/v1' })).toBe(true);
+    expect(hasVoiceApiKey({ voiceProvider: 'custom', voiceBaseUrl: '   ' })).toBe(false);
+    expect(hasVoiceApiKey({ voiceProvider: 'custom' })).toBe(false);
+  });
+
+  it('does not let a base URL configure a built-in provider', () => {
+    expect(hasVoiceApiKey({ voiceProvider: 'groq', voiceBaseUrl: 'http://localhost:8000/v1' })).toBe(false);
+  });
+
+  it('never borrows the AI key for a custom server', () => {
+    expect(resolveVoiceApiKey({ voiceProvider: 'custom', aiApiKey: 'sk-ai' })).toEqual({
+      provider: 'custom',
+      apiKey: '',
+      source: 'none',
+    });
+  });
 });
 
 describe('normalizeVoiceProvider', () => {
-  it('accepts groq and defaults everything else to openai', () => {
+  it('accepts groq and custom, and defaults everything else to openai', () => {
     expect(normalizeVoiceProvider('groq')).toBe('groq');
+    expect(normalizeVoiceProvider('custom')).toBe('custom');
     expect(normalizeVoiceProvider('openai')).toBe('openai');
     expect(normalizeVoiceProvider('whisper.cpp')).toBe('openai');
     expect(normalizeVoiceProvider(undefined)).toBe('openai');
@@ -122,6 +141,13 @@ describe('normalizeVoiceProvider', () => {
 
 describe('VOICE_KEY_SETTINGS', () => {
   it('names every storage key the resolution reads', () => {
-    expect([...VOICE_KEY_SETTINGS]).toEqual(['voiceProvider', 'voiceApiKey', 'aiProvider', 'aiApiKey', 'aiApiKeys']);
+    expect([...VOICE_KEY_SETTINGS]).toEqual([
+      'voiceProvider',
+      'voiceApiKey',
+      'voiceBaseUrl',
+      'aiProvider',
+      'aiApiKey',
+      'aiApiKeys',
+    ]);
   });
 });

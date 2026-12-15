@@ -450,4 +450,40 @@ describe('validateApiKey', () => {
       expect(fetchMock).toHaveBeenCalledTimes(3);
     });
   });
+
+  describe('voice custom transcription server', () => {
+    it('lists models from the server catalog with the bearer key', async () => {
+      fetchMock.mockResolvedValueOnce(modelsBody('whisper-1', 'whisper-small'));
+      expect(await validateApiKey('voice-custom', 'k', 'http://localhost:8000/v1/')).toEqual({
+        valid: true,
+        models: ['whisper-1', 'whisper-small'],
+      });
+      expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:8000/v1/models');
+      expect((fetchMock.mock.calls[0][1] as RequestInit).headers).toEqual({ Authorization: 'Bearer k' });
+    });
+
+    it('sends no auth header when the server has no key', async () => {
+      fetchMock.mockResolvedValueOnce(modelsBody('whisper-1'));
+      await validateApiKey('voice-custom', '', 'http://localhost:8000/v1');
+      expect((fetchMock.mock.calls[0][1] as RequestInit).headers).toEqual({});
+    });
+
+    it('reports a rejected key and an unreachable server', async () => {
+      fetchMock.mockResolvedValueOnce(errorResponse(401));
+      expect(await validateApiKey('voice-custom', 'bad', 'http://localhost:8000/v1')).toEqual({
+        valid: false,
+        reason: 'rejected',
+      });
+      fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
+      expect(await validateApiKey('voice-custom', 'k', 'http://localhost:8000/v1')).toEqual({
+        valid: false,
+        reason: 'network',
+      });
+    });
+
+    it('needs a base URL', async () => {
+      expect(await validateApiKey('voice-custom', 'k', '  ')).toEqual({ valid: false, reason: 'network' });
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+  });
 });

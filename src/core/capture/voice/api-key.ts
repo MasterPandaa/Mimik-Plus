@@ -1,11 +1,19 @@
 import { resolveAiKey } from '@/core/capture/ai/keys';
 import type { VoiceProvider } from './transcribe';
 
-export const VOICE_KEY_SETTINGS = ['voiceProvider', 'voiceApiKey', 'aiProvider', 'aiApiKey', 'aiApiKeys'] as const;
+export const VOICE_KEY_SETTINGS = [
+  'voiceProvider',
+  'voiceApiKey',
+  'voiceBaseUrl',
+  'aiProvider',
+  'aiApiKey',
+  'aiApiKeys',
+] as const;
 
 export interface VoiceKeySettings {
   voiceProvider?: unknown;
   voiceApiKey?: unknown;
+  voiceBaseUrl?: unknown;
   aiProvider?: unknown;
   aiApiKey?: unknown;
   aiApiKeys?: unknown;
@@ -24,7 +32,7 @@ function trimmed(value: unknown): string {
 }
 
 export function normalizeVoiceProvider(value: unknown): VoiceProvider {
-  return value === 'groq' ? 'groq' : 'openai';
+  return value === 'groq' || value === 'custom' ? value : 'openai';
 }
 
 export function resolveVoiceApiKey(settings: VoiceKeySettings): ResolvedVoiceApiKey {
@@ -42,6 +50,11 @@ export function resolveVoiceApiKey(settings: VoiceKeySettings): ResolvedVoiceApi
   return { provider, apiKey: shared, source: 'ai' };
 }
 
+/**
+ * True when narration can run: a key is available, or a custom server is set up (those often need no key).
+ */
 export function hasVoiceApiKey(settings: VoiceKeySettings): boolean {
-  return resolveVoiceApiKey(settings).apiKey.length > 0;
+  const resolved = resolveVoiceApiKey(settings);
+  if (resolved.apiKey.length > 0) return true;
+  return resolved.provider === 'custom' && trimmed(settings.voiceBaseUrl).length > 0;
 }

@@ -53,21 +53,32 @@
       <defs>
         <clipPath id="mimik-cc"><circle cx="100" cy="100" r="95"/></clipPath>
         <clipPath id="mimik-ds"><path d="M30 95 L170 60 L170 95 Z"/></clipPath>
+        <linearGradient id="mimik-bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#E0E7FF"/>
+          <stop offset="100%" stop-color="#C7D2FE"/>
+        </linearGradient>
+        <linearGradient id="mimik-plus-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#818CF8"/>
+          <stop offset="100%" stop-color="#6366F1"/>
+        </linearGradient>
       </defs>
       <g clip-path="url(#mimik-cc)">
-        <rect x="-50" y="-50" width="300" height="300" fill="#C7D2FE"/>
-        <rect x="30" y="-80" width="50" height="400" fill="#A78BFA" transform="rotate(45, 100, 100)" opacity="0.15"/>
-        <rect x="90" y="-80" width="50" height="400" fill="#818CF8" transform="rotate(45, 100, 100)" opacity="0.12"/>
-        <rect x="-30" y="-80" width="50" height="400" fill="#93C5FD" transform="rotate(45, 100, 100)" opacity="0.15"/>
-        <rect x="150" y="-80" width="50" height="400" fill="#A5B4FC" transform="rotate(45, 100, 100)" opacity="0.1"/>
+        <rect x="0" y="0" width="200" height="200" fill="url(#mimik-bg-grad)"/>
+        <circle cx="100" cy="100" r="76" fill="#EEF2FF" opacity="0.45"/>
       </g>
-      <rect x="30" y="95" width="140" height="68" rx="5" fill="#1E1B4B"/>
-      <path d="M30 95 L30 80 Q30 60, 100 60 Q170 60, 170 80 L170 95 Z" fill="#3730A3"/>
-      <path d="M30 95 L30 80 Q30 60, 100 60 Q170 60, 170 80 L170 95 Z" fill="#4F46E5" clip-path="url(#mimik-ds)"/>
-      <rect x="30" y="93" width="140" height="3" fill="#C7D2FE"/>
-      <path d="M68 122 Q76 112 84 122" stroke="#C7D2FE" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M116 122 Q124 112 132 122" stroke="#C7D2FE" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M84 138 Q100 148 116 138" stroke="#C7D2FE" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <g fill="url(#mimik-plus-grad)">
+        <rect x="75" y="15" width="50" height="170" rx="14"/>
+        <rect x="15" y="75" width="170" height="50" rx="14"/>
+      </g>
+      <g transform="translate(100, 100) scale(0.80) translate(-100, -111.5)">
+        <rect x="30" y="95" width="140" height="68" rx="6" fill="#1E1B4B"/>
+        <path d="M30 95 L30 80 Q30 60, 100 60 Q170 60, 170 80 L170 95 Z" fill="#3730A3"/>
+        <path d="M30 95 L30 80 Q30 60, 100 60 Q170 60, 170 80 L170 95 Z" fill="#4F46E5" clip-path="url(#mimik-ds)"/>
+        <rect x="30" y="93" width="140" height="3.5" fill="#C7D2FE"/>
+        <path d="M68 122 Q76 112 84 122" stroke="#C7D2FE" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M116 122 Q124 112 132 122" stroke="#C7D2FE" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M84 138 Q100 148 116 138" stroke="#C7D2FE" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      </g>
     </g>
     
 

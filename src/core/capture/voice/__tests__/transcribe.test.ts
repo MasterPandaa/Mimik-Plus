@@ -135,3 +135,47 @@ describe('createTranscriber', () => {
     await expect(run({ provider: 'openai', apiKey: 'sk-test' })).resolves.toEqual(verbose);
   });
 });
+
+describe('createTranscriber with a custom model or server', () => {
+  it('sends an overridden model to a built-in provider', async () => {
+    await run({ provider: 'groq', apiKey: 'gsk-test', model: 'whisper-large-v3-turbo' });
+    expect(sentTo()).toBe('https://api.groq.com/openai/v1/audio/transcriptions');
+    expect(sentForm().get('model')).toBe('whisper-large-v3-turbo');
+  });
+
+  it('falls back to the provider default when the model is blank', async () => {
+    await run({ provider: 'groq', apiKey: 'gsk-test', model: '   ' });
+    expect(sentForm().get('model')).toBe('whisper-large-v3');
+  });
+
+  it('posts to the transcriptions path of a custom base URL', async () => {
+    await run({
+      provider: 'custom',
+      apiKey: 'k',
+      baseUrl: 'http://localhost:8000/v1/',
+      model: 'Systran/faster-whisper-small',
+    });
+    expect(sentTo()).toBe('http://localhost:8000/v1/audio/transcriptions');
+    expect(sentForm().get('model')).toBe('Systran/faster-whisper-small');
+  });
+
+  it('accepts a base URL that already ends with the transcriptions path', async () => {
+    await run({ provider: 'custom', apiKey: 'k', baseUrl: 'https://stt.example.com/v1/audio/transcriptions' });
+    expect(sentTo()).toBe('https://stt.example.com/v1/audio/transcriptions');
+  });
+
+  it('defaults a custom server to whisper-1 when no model is given', async () => {
+    await run({ provider: 'custom', apiKey: 'k', baseUrl: 'http://localhost:8000/v1' });
+    expect(sentForm().get('model')).toBe('whisper-1');
+  });
+
+  it('sends no Authorization header when a custom server has no key', async () => {
+    await run({ provider: 'custom', apiKey: '', baseUrl: 'http://localhost:8000/v1' });
+    expect(sentInit().headers).toEqual({});
+  });
+
+  it('rejects a custom server without a base URL before any request is made', async () => {
+    await expect(run({ provider: 'custom', apiKey: 'k', baseUrl: '  ' })).rejects.toThrow(/base URL/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

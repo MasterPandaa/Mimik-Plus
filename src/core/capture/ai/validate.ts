@@ -48,6 +48,9 @@ const VOICE_ENDPOINTS: Record<string, { url: string; headers: (key: string) => R
   },
 };
 
+/** Key-check id for a self-hosted, OpenAI-compatible transcription server (the voice `custom` provider). */
+export const VOICE_CUSTOM_PROVIDER = 'voice-custom';
+
 function parseModelIds(body: unknown): string[] | undefined {
   if (typeof body !== 'object' || body === null) return undefined;
   const data = (body as { data?: unknown }).data;
@@ -203,6 +206,10 @@ export async function validateApiKey(
       );
     }
     const endpoint = VOICE_ENDPOINTS[provider];
+    if (provider === VOICE_CUSTOM_PROVIDER) {
+      if (!baseUrl?.trim()) return { valid: false, reason: 'network' };
+      return checkCatalog(`${normalizeBaseUrl(baseUrl)}/models`, buildRequestHeaders('openai', apiKey));
+    }
     if (!endpoint) {
       logger.error('No API key validation endpoint for provider', provider);
       return { valid: false, reason: 'network' };

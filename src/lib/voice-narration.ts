@@ -12,6 +12,8 @@ export interface TranscriptionSettings {
   provider: VoiceProvider;
   apiKey: string;
   language?: string;
+  model?: string;
+  baseUrl?: string;
 }
 
 export interface VoiceRecording {
@@ -35,13 +37,17 @@ export const EMPTY_NARRATION: NarrationResult = {
 };
 
 export async function readTranscriptionSettings(): Promise<TranscriptionSettings> {
-  const stored = await localStorage.get([...VOICE_KEY_SETTINGS, 'voiceLanguage', 'aiLanguage']);
+  const stored = await localStorage.get([...VOICE_KEY_SETTINGS, 'voiceModel', 'voiceLanguage', 'aiLanguage']);
   const { provider, apiKey } = resolveVoiceApiKey(stored);
   const locale = (stored.voiceLanguage ?? stored.aiLanguage) as string | undefined;
+  const model = typeof stored.voiceModel === 'string' ? stored.voiceModel.trim() : '';
+  const baseUrl = typeof stored.voiceBaseUrl === 'string' ? stored.voiceBaseUrl.trim() : '';
   return {
     provider,
     apiKey,
     language: locale ? locale.split('-')[0] : undefined,
+    ...(model ? { model } : {}),
+    ...(provider === 'custom' && baseUrl ? { baseUrl } : {}),
   };
 }
 

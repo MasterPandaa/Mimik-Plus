@@ -40,7 +40,8 @@ import {
   selectionForCustomProvider,
 } from '@/core/capture/ai/models';
 import { AI_LANGUAGES, type AILanguageCode } from '@/core/capture/ai/prompts';
-import { resolveVoiceApiKey } from '@/core/capture/voice/api-key';
+import { VOICE_CUSTOM_PROVIDER } from '@/core/capture/ai/validate';
+import { hasVoiceApiKey, normalizeVoiceProvider, resolveVoiceApiKey } from '@/core/capture/voice/api-key';
 import type { VoiceProvider } from '@/core/capture/voice/transcribe';
 import { type BrandLogo, defaultFooterLine, makeBrandLogo } from '@/core/export/branding';
 import { DEFAULT_TARGET_COLOR, TARGET_COLORS } from '@/core/screenshot/types';
@@ -57,6 +58,7 @@ import { KeyStatusNote, KeyWarningNote, ModelList, SecretInput, useKeyCheck } fr
 import MascotIcon from '@/ui/shared/MascotIcon';
 import MicrophonePicker from '@/ui/shared/MicrophonePicker';
 import { changedSettings, type SettingsSnapshot } from '@/ui/shared/settings-autosave';
+import VoiceEndpointFields from '@/ui/shared/VoiceEndpointFields';
 
 interface SettingsViewProps {
   onBack?: () => void;
@@ -103,6 +105,8 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
   const [aiLanguage, setAiLanguage] = useState<AILanguageCode>('en');
   const [voiceProvider, setVoiceProvider] = useState<VoiceProvider>('openai');
   const [voiceApiKey, setVoiceApiKey] = useState('');
+  const [voiceModel, setVoiceModel] = useState('');
+  const [voiceBaseUrl, setVoiceBaseUrl] = useState('');
   const [voiceMicrophoneId, setVoiceMicrophoneId] = useState('');
   const [targetColor, setTargetColor] = useState<string>(DEFAULT_TARGET_COLOR);
   const [brandLogo, setBrandLogo] = useState<BrandLogo | null>(null);
@@ -133,6 +137,8 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
         'blurPresets',
         'voiceProvider',
         'voiceApiKey',
+        'voiceModel',
+        'voiceBaseUrl',
         'voiceMicrophoneId',
         'targetColor',
         'brandLogo',
@@ -169,8 +175,10 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
         if (result.aiLanguage) setAiLanguage(result.aiLanguage as AILanguageCode);
         if (result.uiLanguage) setUiLanguage(result.uiLanguage as string);
         if (result.blurPresets) setBlurPresets(result.blurPresets as Record<PresetKey, boolean>);
-        setVoiceProvider((result.voiceProvider as VoiceProvider) || 'openai');
+        setVoiceProvider(normalizeVoiceProvider(result.voiceProvider));
         if (result.voiceApiKey) setVoiceApiKey(result.voiceApiKey as string);
+        if (typeof result.voiceModel === 'string') setVoiceModel(result.voiceModel);
+        if (typeof result.voiceBaseUrl === 'string') setVoiceBaseUrl(result.voiceBaseUrl);
         if (result.voiceMicrophoneId) setVoiceMicrophoneId(result.voiceMicrophoneId as string);
         if (result.targetColor) setTargetColor(result.targetColor as string);
         if (result.brandLogo) setBrandLogo(result.brandLogo as BrandLogo);
@@ -204,6 +212,8 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
     blurPresets,
     voiceProvider,
     voiceApiKey,
+    voiceModel,
+    voiceBaseUrl,
     voiceMicrophoneId,
     targetColor,
     brandLogo,
@@ -268,6 +278,13 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
   const keyMissing = activeCustom ? false : effectiveKey.trim().length === 0;
   const usingCustomModel = customModel || isCustomModel(model, providerConfig);
   const voiceKey = resolveVoiceApiKey({ voiceProvider, voiceApiKey, aiProvider: provider, aiApiKey: apiKey });
+  const voiceReady = hasVoiceApiKey({
+    voiceProvider,
+    voiceApiKey,
+    voiceBaseUrl,
+    aiProvider: provider,
+    aiApiKey: apiKey,
+  });
 
   const apiModels =
     aiKeyCheck.models && aiKeyCheck.models.length > 0 ? filterChatModels(provider, aiKeyCheck.models) : [];
@@ -828,6 +845,7 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
               value={voiceProvider}
               onValueChange={(v) => {
                 setVoiceProvider(v as VoiceProvider);
+                setVoiceModel('');
                 voiceKeyCheck.reset();
               }}
             >
@@ -837,9 +855,26 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
               <SelectContent>
                 <SelectItem value="openai">OpenAI</SelectItem>
                 <SelectItem value="groq">Groq</SelectItem>
+                <SelectItem value="custom">{i18n.t('settings.customProviders')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
+
+          <VoiceEndpointFields
+            key={voiceProvider}
+            size="sm"
+            provider={voiceProvider}
+            model={voiceModel}
+            baseUrl={voiceBaseUrl}
+            onModelChange={(next) => {
+              setVoiceModel(next);
+              voiceKeyCheck.reset();
+            }}
+            onBaseUrlChange={(next) => {
+              setVoiceBaseUrl(next);
+              voiceKeyCheck.reset();
+            }}
+          />
 
           <div>
             <label className="block text-[11px] font-semibold text-foreground mb-1">{i18n.t('settings.apiKey')}</label>
@@ -856,8 +891,15 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
               <Button
                 variant="outline"
                 size="sm"
-                disabled={!voiceApiKey || voiceKeyCheck.status === 'checking'}
-                onClick={() => void voiceKeyCheck.check(voiceProvider, voiceApiKey)}
+                disabled={
+                  (voiceProvider === 'custom' ? !voiceBaseUrl.trim() : !voiceApiKey) ||
+                  voiceKeyCheck.status === 'checking'
+                }
+                onClick={() =>
+                  void (voiceProvider === 'custom'
+                    ? voiceKeyCheck.check(VOICE_CUSTOM_PROVIDER, voiceApiKey, voiceBaseUrl)
+                    : voiceKeyCheck.check(voiceProvider, voiceApiKey))
+                }
                 className="h-8 shrink-0 rounded-lg bg-card text-[11px] font-semibold"
               >
                 {i18n.t('settings.checkKey')}
@@ -871,7 +913,7 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
                 <span>{i18n.t('settings.voiceUsingAiKey')}</span>
               </p>
             )}
-            {voiceKey.source === 'none' && (
+            {voiceKey.source === 'none' && !voiceReady && (
               <p className="mt-1.5 flex items-start gap-1.5 text-[10px] text-destructive leading-relaxed" role="alert">
                 <TriangleAlert size={11} className="shrink-0 mt-0.5" />
                 <span>{i18n.t('settings.voiceNoKey')}</span>

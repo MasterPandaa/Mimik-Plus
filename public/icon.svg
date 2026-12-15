@@ -1,41 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#231E58"/>
-      <stop offset="100%" stop-color="#12102E"/>
+    <clipPath id="iconDs"><path d="M30 95 L170 60 L170 95 Z"/></clipPath>
+    <linearGradient id="iconBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E0E7FF"/>
+      <stop offset="100%" stop-color="#C7D2FE"/>
     </linearGradient>
-    <linearGradient id="plusBadgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38BDF8"/>
-      <stop offset="50%" stop-color="#0284C7"/>
-      <stop offset="100%" stop-color="#4F46E5"/>
-    </linearGradient>
-    <linearGradient id="cornerGold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FDE68A"/>
-      <stop offset="100%" stop-color="#F59E0B"/>
+    <linearGradient id="iconPlus" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#6366F1"/>
     </linearGradient>
   </defs>
 
-  <!-- Base container with subtle border -->
-  <rect width="128" height="128" fill="url(#bgGrad)" rx="24"/>
-  <rect x="1" y="1" width="126" height="126" fill="none" stroke="#6366F1" stroke-width="1.5" stroke-opacity="0.35" rx="23"/>
+  <rect width="128" height="128" rx="28" fill="url(#iconBg)"/>
 
-  <!-- Metallic Corner Rivets / Brackets (mimic chest aesthetic) -->
-  <path d="M12 106 L12 116 L22 116 L22 112 L16 112 L16 106 Z" fill="url(#cornerGold)" opacity="0.9"/>
-  <path d="M116 106 L116 116 L106 116 L106 112 L112 112 L112 106 Z" fill="url(#cornerGold)" opacity="0.9"/>
+  <!-- Large Bold Plus Sign Behind Mascot -->
+  <g fill="url(#iconPlus)">
+    <rect x="45" y="9" width="38" height="110" rx="10"/>
+    <rect x="9" y="45" width="110" height="38" rx="10"/>
+  </g>
 
-  <!-- Face Elements -->
-  <path d="M34 65 Q46 49 58 65" stroke="#C7D2FE" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M70 65 Q82 49 94 65" stroke="#C7D2FE" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M50 82 Q64 94 78 82" stroke="#C7D2FE" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-
-  <!-- Rosy Cheeks -->
-  <circle cx="28" cy="74" r="4.5" fill="#F43F5E" opacity="0.35"/>
-  <circle cx="100" cy="74" r="4.5" fill="#F43F5E" opacity="0.35"/>
-
-  <!-- Top-Right Mimik-Plus Badge -->
-  <g>
-    <circle cx="100" cy="28" r="19" fill="#38BDF8" opacity="0.25"/>
-    <circle cx="100" cy="28" r="16" fill="url(#plusBadgeGrad)" stroke="#12102E" stroke-width="2.5"/>
-    <path d="M100 20 L100 36 M92 28 L108 28" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+  <!-- Default Mimik Mascot (Centered) -->
+  <g transform="translate(64, 64) scale(0.58) translate(-100, -111.5)">
+    <rect x="30" y="95" width="140" height="68" rx="7" fill="#1E1B4B"/>
+    <path d="M30 95 L30 80 Q30 60, 100 60 Q170 60, 170 80 L170 95 Z" fill="#3730A3"/>
+    <path d="M30 95 L30 80 Q30 60, 100 60 Q170 60, 170 80 L170 95 Z" fill="#4F46E5" clip-path="url(#iconDs)"/>
+    <rect x="30" y="93" width="140" height="4" fill="#C7D2FE"/>
+    <path d="M66 122 Q76 110 86 122" stroke="#C7D2FE" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M114 122 Q124 110 134 122" stroke="#C7D2FE" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M82 140 Q100 152 118 140" stroke="#C7D2FE" stroke-width="5.5" fill="none" stroke-linecap="round"/>
   </g>
 </svg>

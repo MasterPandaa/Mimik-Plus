@@ -44,19 +44,42 @@ Object.defineProperty(globalThis, "sessionStorage", {
   value: new MemoryStorage(),
 });
 
-const mockI18n = {
-  i18n: {
-    t: (key: string, subs?: string[]) => {
-      if (subs?.length) return `${key}[${subs.join(",")}]`;
-      return key;
-    },
+const mockI18nObj = {
+  t: (key: string, subs?: string[]) => {
+    if (subs?.length) return `${key}[${subs.join(",")}]`;
+    return key;
   },
+  getLocale: () => "en",
+  getPreference: () => "auto",
+  setLocale: vi.fn(),
+  subscribe: () => () => {},
+};
+
+const mockI18n = {
+  i18n: mockI18nObj,
+  default: mockI18nObj,
+  useLocale: () => "en",
+  useI18n: () => ({
+    t: mockI18nObj.t,
+    locale: "en",
+    setLocale: mockI18nObj.setLocale,
+    preference: "auto",
+  }),
+  UI_LANGUAGES: [
+    { code: "en", label: "English" },
+    { code: "id", label: "Bahasa Indonesia" },
+    { code: "zh-CN", label: "中文" },
+    { code: "es", label: "Español" },
+    { code: "pt-BR", label: "Português (Brasil)" },
+    { code: "fr", label: "Français" },
+    { code: "de", label: "Deutsch" },
+  ],
 };
 
 vi.mock("#i18n", () => mockI18n);
 
 vi.mock("#imports", () => ({
-  ...mockI18n,
+  i18n: mockI18nObj,
   browser: {
     i18n: {
       getMessage: (key: string) => key.replaceAll("_", "."),
