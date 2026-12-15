@@ -12,12 +12,28 @@ export class BlurScanner {
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
   private onInput: (() => void) | null = null;
   private activePresets: PresetKey[] = [];
+  private peekAllowed = false;
 
   start(presets: PresetKey[]) {
     this.activePresets = presets;
+    this.peekAllowed = true;
     injectBlurStyles();
     this.scan();
     this.observe();
+  }
+
+  setPeekAllowed(allowed: boolean) {
+    this.peekAllowed = allowed;
+    if (!allowed) this.clearPeeks();
+  }
+
+  clearPeeks() {
+    for (const span of Array.from(document.querySelectorAll(`span.${PEEK_CLASS}`))) {
+      span.classList.remove(PEEK_CLASS);
+    }
+    for (const input of Array.from(document.querySelectorAll<HTMLElement>(`[${BLUR_ATTR}="input"]`))) {
+      input.style.setProperty('filter', INPUT_BLUR, 'important');
+    }
   }
 
   updatePresets(presets: PresetKey[]) {
@@ -32,6 +48,7 @@ export class BlurScanner {
   }
 
   detach() {
+    this.setPeekAllowed(false);
     this.observer?.disconnect();
     this.observer = null;
     if (this.onInput) document.removeEventListener('input', this.onInput, true);
@@ -89,6 +106,7 @@ export class BlurScanner {
       span.setAttribute(BLUR_ATTR, 'regex');
       span.textContent = text.slice(start, end);
       span.addEventListener('click', (e) => {
+        if (!this.peekAllowed) return;
         e.preventDefault();
         e.stopPropagation();
         span.classList.toggle(PEEK_CLASS);
@@ -113,6 +131,7 @@ export class BlurScanner {
         input.style.setProperty('filter', INPUT_BLUR, 'important');
         input.setAttribute(BLUR_ATTR, 'input');
         input.addEventListener('click', (e) => {
+          if (!this.peekAllowed) return;
           e.preventDefault();
           e.stopPropagation();
           if (input.style.filter) input.style.removeProperty('filter');

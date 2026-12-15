@@ -1,18 +1,10 @@
+import { isRecordableUrl } from '@/core/capture/recordable-tabs';
 import { executeScript, queryTabs, sendMessageToTab } from '@/lib/browser-api';
 import { logger } from '@/lib/logger';
 import { TabMessage } from '@/lib/tab-messages';
 
 export function isInjectableTab(tab: { url?: string; pendingUrl?: string }): boolean {
-  const url = tab.url || tab.pendingUrl || '';
-  if (
-    !url ||
-    url.startsWith('chrome://') ||
-    url.startsWith('chrome-extension://') ||
-    url.startsWith('chrome.google.com/webstore') ||
-    url.startsWith('about:')
-  )
-    return false;
-  return /^https?:/.test(url);
+  return isRecordableUrl(tab.url || tab.pendingUrl);
 }
 
 export async function injectContentScript(tabId: number): Promise<void> {

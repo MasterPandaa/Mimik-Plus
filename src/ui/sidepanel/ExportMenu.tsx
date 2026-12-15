@@ -1,4 +1,4 @@
-import { Download, FileCode, FileDown, FileImage, FileText, Loader2, Video } from 'lucide-react';
+import { Download, FileArchive, FileCode, FileDown, FileImage, FileText, Loader2, Video } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { i18n } from '#imports';
 import { downloadBlob, downloadText, safeFilename } from '@/core/export/download';
@@ -17,7 +17,7 @@ interface ExportMenuProps {
   screenshots: Map<string, Screenshot>;
 }
 
-type ExportType = 'docx' | 'gif' | 'html' | 'markdown' | 'pdf' | 'video';
+type ExportType = 'docx' | 'gif' | 'html' | 'markdown' | 'mimik' | 'pdf' | 'video';
 
 export default function ExportMenu({
   guideId,
@@ -68,6 +68,10 @@ export default function ExportMenu({
       } else if (type === 'markdown') {
         const md = await exportGuideAsMarkdown(guide, steps, screenshots);
         downloadText(md, safeFilename(guide.title, 'md'), 'text/markdown');
+      } else if (type === 'mimik') {
+        const { exportGuideAsMimik } = await import('@/core/export/mimik-archive');
+        const payload = await exportGuideAsMimik(guide, steps, screenshots);
+        downloadText(payload, safeFilename(guide.title, 'mimik'), 'application/json');
       } else if (type === 'gif') {
         const controller = new AbortController();
         abortRef.current = controller;
@@ -105,6 +109,7 @@ export default function ExportMenu({
     { type: 'html' as const, icon: FileCode, label: i18n.t('exportMenu.html') },
     { type: 'markdown' as const, icon: FileText, label: i18n.t('exportMenu.markdown') },
     { type: 'pdf' as const, icon: FileDown, label: i18n.t('exportMenu.pdf') },
+    { type: 'mimik' as const, icon: FileArchive, label: '.mimik' },
     { type: 'gif' as const, icon: FileImage, label: i18n.t('exportMenu.gif') },
     ...(videoSupported ? [{ type: 'video' as const, icon: Video, label: i18n.t('exportMenu.video') }] : []),
   ];

@@ -275,3 +275,9 @@ export function getMetaLanguageSuffix(locale: string): string {
     : '';
   return `\nIMPORTANT: Write the title AND description in ${lang}. Use natural ${lang} phrasing, not a literal translation from English.${titleBlock}${descBlock}`;
 }
+
+export function getCustomPromptSuffix(customPrompt?: string): string {
+  const trimmed = customPrompt?.trim();
+  if (!trimmed) return '';
+  return `\n\nADDITIONAL USER INSTRUCTIONS:\n${trimmed}`;
+}

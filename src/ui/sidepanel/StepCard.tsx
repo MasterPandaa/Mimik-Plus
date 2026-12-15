@@ -1,4 +1,4 @@
-import { Check, Copy, Loader2, Sparkles, Trash2 } from 'lucide-react';
+import { Check, Copy, CopyPlus, Loader2, Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { i18n } from '#imports';
 import { replaceScreenshot } from '@/core/guides/service';
@@ -19,6 +19,7 @@ interface StepCardProps {
   screenshot: Screenshot | undefined;
   onDescriptionChange?: (stepId: string, description: string) => void;
   onDelete?: (stepId: string) => void;
+  onDuplicate?: (stepId: string) => void;
   dragHandleProps?: DragHandleProps;
   onOpenEditor?: (stepId: string, tool: 'annotate' | 'redact' | 'crop' | 'target') => void;
   onCopy?: (stepId: string) => void;
@@ -37,6 +38,7 @@ export default function StepCard({
   screenshot,
   onDescriptionChange,
   onDelete,
+  onDuplicate,
   dragHandleProps,
   onOpenEditor,
   placeholderRatio,
@@ -193,6 +195,21 @@ export default function StepCard({
                   </button>
                 </TooltipTrigger>
                 <TooltipContent>{i18n.t('editor.copyScreenshot')}</TooltipContent>
+              </Tooltip>
+            )}
+            {!readOnly && onDuplicate && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Duplicate step"
+                    onClick={() => onDuplicate(step.id)}
+                    className="p-1 rounded-md transition-colors text-border hover:text-accent"
+                  >
+                    <CopyPlus size={13} />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>Duplicate step</TooltipContent>
               </Tooltip>
             )}
             {!readOnly && (

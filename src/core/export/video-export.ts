@@ -3,6 +3,7 @@ import type { Branding } from '@/core/export/branding';
 import { dataUrlToBytes, fitLogo, loadBranding } from '@/core/export/branding';
 import type { ExportOptions } from '@/core/export/options';
 import { loadExportOptions } from '@/core/export/options';
+import { buildVideoVoiceoverTrack, hasTtsConfig, loadTtsSettings } from '@/core/export/tts';
 import { extractDomain, formatDate } from '@/core/export/utils';
 import {
   FPS,
@@ -15,7 +16,7 @@ import {
   STEP_ZOOM_TRANSITION_SEC,
   STEP_ZOOMED_OUT_SEC,
 } from '@/core/export/video-support';
-import { actionSteps, calloutAccent, isBlock } from '@/core/guides/blocks';
+import { actionSteps, calloutAccent, isBlock, stepNumbers } from '@/core/guides/blocks';
 import type { BlockType, Guide, Screenshot, Step } from '@/core/guides/types';
 import type { Ctx } from '@/core/screenshot/draw';
 import { drawRoundedRect, TARGET_RADIUS, TARGET_STROKE } from '@/core/screenshot/draw';
@@ -351,6 +352,8 @@ interface ScreenshotLayer {
   ring: { color: string; dashed: boolean } | null;
   from: Point;
   description: string;
+  stepNumber?: number;
+  totalSteps?: number;
 }
 
 interface BlockLayer {
@@ -426,7 +429,13 @@ export function normalizedTargetCenter(screenshot: Screenshot): Point | null {
   };
 }
 
-async function loadScreenshotLayer(step: Step, screenshot: Screenshot, from: Point): Promise<ScreenshotLayer> {
+async function loadScreenshotLayer(
+  step: Step,
+  screenshot: Screenshot,
+  from: Point,
+  stepNumber?: number,
+  totalSteps?: number,
+): Promise<ScreenshotLayer> {
   const viewport = resolveFrameViewport(screenshot);
   const rendered = await renderScreenshot(screenshot, { ...RENDER_OPTIONS, viewport, target: false });
   const bitmap = await createImageBitmap(rendered);
@@ -449,6 +458,8 @@ async function loadScreenshotLayer(step: Step, screenshot: Screenshot, from: Poi
     ring: target ? { color: target.color, dashed: target.border === 'dashed' } : null,
     from: { x: from.x * bitmap.width, y: from.y * bitmap.height },
     description: step.description,
+    stepNumber,
+    totalSteps,
   };
 }
 
@@ -544,7 +555,58 @@ function drawCursor(ctx: Ctx, x: number, y: number, scale: number) {
   ctx.restore();
 }
 
-function drawStepFrame(ctx: Ctx, layer: StepLayer, frame: number, device: Size, fps = FPS) {
+const STEP_BADGE_HEIGHT = 34;
+const STEP_BADGE_RADIUS = 17;
+const STEP_BADGE_PAD_X = 14;
+const STEP_BADGE_FONT = '700 15px Poppins, sans-serif';
+const STEP_BADGE_TOTAL_FONT = '500 13px Poppins, sans-serif';
+
+export function formatStepBadgeLabel(stepNumber: number, totalSteps?: number): { primary: string; secondary: string } {
+  return {
+    primary: String(stepNumber),
+    secondary: totalSteps && totalSteps > 0 ? ` / ${totalSteps}` : '',
+  };
+}
+
+function drawStepBadge(ctx: Ctx, stepNumber: number, totalSteps: number | undefined, accent: string) {
+  const { primary, secondary } = formatStepBadgeLabel(stepNumber, totalSteps);
+  ctx.save();
+  ctx.font = STEP_BADGE_FONT;
+  const primaryWidth = ctx.measureText(primary).width;
+  ctx.font = STEP_BADGE_TOTAL_FONT;
+  const secondaryWidth = secondary ? ctx.measureText(secondary).width : 0;
+
+  const dotSize = 8;
+  const dotGap = 8;
+  const pillWidth = STEP_BADGE_PAD_X * 2 + dotSize + dotGap + primaryWidth + secondaryWidth;
+  const x = FRAME_PADDING;
+  const y = FRAME_PADDING;
+
+  ctx.fillStyle = TOOLTIP_BG;
+  drawRoundedRect(ctx, x, y, pillWidth, STEP_BADGE_HEIGHT, STEP_BADGE_RADIUS);
+  ctx.fill();
+
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  ctx.arc(x + STEP_BADGE_PAD_X + dotSize / 2, y + STEP_BADGE_HEIGHT / 2, dotSize / 2, 0, Math.PI * 2);
+  ctx.fill();
+
+  const textX = x + STEP_BADGE_PAD_X + dotSize + dotGap;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = ON_DARK;
+  ctx.font = STEP_BADGE_FONT;
+  ctx.fillText(primary, textX, y + STEP_BADGE_HEIGHT / 2 + 0.5);
+
+  if (secondary) {
+    ctx.fillStyle = MUTED;
+    ctx.font = STEP_BADGE_TOTAL_FONT;
+    ctx.fillText(secondary, textX + primaryWidth, y + STEP_BADGE_HEIGHT / 2 + 0.5);
+  }
+  ctx.restore();
+}
+
+function drawStepFrame(ctx: Ctx, layer: StepLayer, frame: number, device: Size, fps = FPS, accent = '#4F46E5') {
   if (layer.kind === 'block') {
     drawBlockFrame(ctx, layer);
     return;
@@ -592,6 +654,10 @@ function drawStepFrame(ctx: Ctx, layer: StepLayer, frame: number, device: Size, 
     const pressed = ringIn > 0 && frame < landingFrame() + toFrames(RING_DELAY_SEC + CURSOR_PRESS_SEC);
     const size = cursorScale(layer.bitmap.height, scale) * (pressed ? CURSOR_PRESS_SCALE : 1);
     drawCursor(ctx, tip.x, tip.y, size);
+  }
+
+  if (layer.stepNumber !== undefined) {
+    drawStepBadge(ctx, layer.stepNumber, layer.totalSteps, accent);
   }
 }
 
@@ -655,7 +721,7 @@ async function drawCardFrame(ctx: Ctx, guide: Guide, steps: Step[], brand: Brand
   }
 }
 
-export type VideoOptions = Pick<ExportOptions, 'cover' | 'stepDescriptions' | 'resolution'>;
+export type VideoOptions = Pick<ExportOptions, 'cover' | 'stepDescriptions' | 'resolution' | 'voiceover'>;
 
 export type FrameOptions = Pick<ExportOptions, 'cover' | 'stepDescriptions'>;
 
@@ -717,6 +783,7 @@ export async function composeGuideFrames(
   sink: FrameSink,
   controls: { onProgress?: (done: number, total: number) => void; signal?: AbortSignal } = {},
   fps = FPS,
+  guideStepNumbers?: ReadonlyMap<string, number>,
 ): Promise<void> {
   const span = stepFrames(fps);
   const overlap = overlapFrames(fps);
@@ -725,6 +792,8 @@ export async function composeGuideFrames(
   const total = stepTotal + (options.cover ? 2 : 0);
   const loaded = new Map<number, StepLayer>();
   const { onProgress, signal } = controls;
+  const resolvedNumbers = guideStepNumbers ?? stepNumbers(frames);
+  const totalActionSteps = resolvedNumbers.size;
   let done = 0;
 
   const backdropFor = (index: number) => {
@@ -746,7 +815,13 @@ export async function composeGuideFrames(
     const step = frames[index];
     const layer = isBlock(step)
       ? await loadBlockLayer(step, backdropFor(index))
-      : await loadScreenshotLayer(step, screenshots.get(step.id) as Screenshot, cursorOriginFor(index, targetAt));
+      : await loadScreenshotLayer(
+          step,
+          screenshots.get(step.id) as Screenshot,
+          cursorOriginFor(index, targetAt),
+          resolvedNumbers.get(step.id),
+          totalActionSteps,
+        );
     if (layer.kind === 'screenshot' && !options.stepDescriptions) layer.description = '';
     loaded.set(index, layer);
     return layer;
@@ -794,12 +869,12 @@ export async function composeGuideFrames(
       ctx.fillRect(0, 0, FRAME_WIDTH, FRAME_HEIGHT);
 
       if (previous) {
-        drawStepFrame(ctx, previous, local + stride, device, fps);
+        drawStepFrame(ctx, previous, local + stride, device, fps, brand.accent);
         ctx.globalAlpha = (local + 1) / overlap;
-        drawStepFrame(ctx, current, local, device, fps);
+        drawStepFrame(ctx, current, local, device, fps, brand.accent);
         ctx.globalAlpha = 1;
       } else {
-        drawStepFrame(ctx, current, local, device, fps);
+        drawStepFrame(ctx, current, local, device, fps, brand.accent);
       }
 
       await sink(offset + frame / fps, 1 / fps);
@@ -830,14 +905,30 @@ export async function exportGuideAsVideo(
   const frames = steps.filter((step) => isBlock(step) || screenshots.has(step.id));
   if (frames.length === 0) throw new Error('This guide has no screenshots to turn into a video');
 
-  const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH, WebMOutputFormat } = await import(
-    'mediabunny'
-  );
+  const mediabunny = await import('mediabunny');
+  const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH, WebMOutputFormat } = mediabunny;
 
   const [brand, options] = await Promise.all([
     loadBranding(),
     exportOptions ? Promise.resolve(exportOptions) : loadExportOptions(),
   ]);
+
+  const chapters = videoChapters(frames, Boolean(options.cover));
+  const totalDurationSec = (options.cover ? COVER_SECONDS * 2 : 0) + totalStepFrames(frames.length, FPS) / FPS;
+
+  let voiceoverBuffer: AudioBuffer | null = null;
+  if (options.voiceover) {
+    const ttsSettings = await loadTtsSettings().catch(() => null);
+    if (ttsSettings && hasTtsConfig(ttsSettings)) {
+      voiceoverBuffer = await buildVideoVoiceoverTrack(
+        frames,
+        chapters,
+        totalDurationSec,
+        ttsSettings,
+        controls.signal,
+      );
+    }
+  }
 
   const requested = RESOLUTION_SPECS[options.resolution] ? options.resolution : '720p';
   const preferred = await pickContainer(requested);
@@ -865,6 +956,15 @@ export async function exportGuideAsVideo(
     keyFrameInterval: KEY_FRAME_INTERVAL_SEC,
   });
   output.addVideoTrack(source);
+  let audioSource: { add: (buffer: AudioBuffer) => Promise<void> } | null = null;
+  if (voiceoverBuffer && mediabunny.AudioBufferSource) {
+    const trackSource = new mediabunny.AudioBufferSource({
+      codec: mp4 ? 'aac' : 'opus',
+      bitrate: QUALITY_HIGH,
+    });
+    output.addAudioTrack(trackSource);
+    audioSource = trackSource;
+  }
   await output.start();
 
   try {
@@ -878,7 +978,12 @@ export async function exportGuideAsVideo(
       device,
       (at, dur) => source.add(at, dur),
       controls,
+      FPS,
+      stepNumbers(steps),
     );
+    if (audioSource && voiceoverBuffer) {
+      await audioSource.add(voiceoverBuffer);
+    }
     await output.finalize();
   } catch (error) {
     await output.cancel();
@@ -891,6 +996,6 @@ export async function exportGuideAsVideo(
   return {
     blob: new Blob([buffer], { type: mp4 ? 'video/mp4' : 'video/webm' }),
     extension: mp4 ? 'mp4' : 'webm',
-    chapters: videoChapters(frames, Boolean(options.cover)),
+    chapters,
   };
 }

@@ -70,6 +70,7 @@ export default function ScreenshotView({
   onChanged,
 }: ScreenshotViewProps) {
   const [fullUrl, setFullUrl] = useState<string | null>(null);
+  const [inView, setInView] = useState(() => typeof IntersectionObserver === 'undefined');
   const [showViewport, setShowViewport] = useState(false);
   const [editsOverride, setEditsOverride] = useState<ScreenshotEdits | undefined>(undefined);
   const [screenshotOverride, setScreenshotOverride] = useState<Screenshot | null>(null);
@@ -84,6 +85,7 @@ export default function ScreenshotView({
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragRef = useRef<DragState | null>(null);
+  const placeholderRef = useRef<HTMLDivElement | null>(null);
 
   const baseScreenshot = screenshotOverride ?? screenshot;
   const effectiveEdits = editsOverride ?? screenshot.edits;
@@ -106,7 +108,27 @@ export default function ScreenshotView({
   const targetForRender = effectiveEdits?.target;
 
   useEffect(() => {
-    if (!baseScreenshot.blob) return;
+    if (inView) return;
+    const node = placeholderRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '400px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [inView]);
+
+  useEffect(() => {
+    if (!inView || !baseScreenshot.blob) return;
     const cacheKey = `${baseScreenshot.id}:${baseScreenshot.blob.size}:${JSON.stringify(annotationsForRender ?? null)}:${JSON.stringify(targetForRender ?? null)}`;
     if (processedKeyRef.current === cacheKey) return;
 
@@ -135,7 +157,7 @@ export default function ScreenshotView({
     return () => {
       cancelled = true;
     };
-  }, [baseScreenshot, annotationsForRender, targetForRender]);
+  }, [inView, baseScreenshot, annotationsForRender, targetForRender]);
 
   useEffect(() => {
     if (!fullUrl || showViewport) return;
@@ -288,7 +310,11 @@ export default function ScreenshotView({
 
   if (!fullUrl) {
     return (
-      <div className={`rounded-lg bg-secondary p-4 flex flex-col gap-2.5 ${className}`} style={{ aspectRatio: ratio }}>
+      <div
+        ref={placeholderRef}
+        className={`rounded-lg bg-secondary p-4 flex flex-col gap-2.5 ${className}`}
+        style={{ aspectRatio: ratio }}
+      >
         <div className="h-7 rounded-md bg-border/60 animate-pulse" />
         <div className="flex-1 flex gap-3">
           <div className="w-[30%] flex flex-col gap-2">

@@ -66,6 +66,11 @@ export async function settlePendingDescriptions(guideId: string) {
 export async function generateGuideMetaOnStop(guideId: string) {
   try {
     await settlePendingDescriptions(guideId);
+    const { aiGuideMeta } = await localStorage.get(['aiGuideMeta']);
+    if (aiGuideMeta === false) {
+      await applyFallbackTitle(guideId);
+      return;
+    }
     const inputs = await resolveGuideMetaInputs(guideId);
     if (!inputs.ok) {
       if (inputs.reason === 'no-api-key') await applyFallbackTitle(guideId);

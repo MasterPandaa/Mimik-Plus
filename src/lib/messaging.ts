@@ -25,6 +25,10 @@ export interface StopRecordingResponse {
   inserted?: boolean;
 }
 
+export interface DiscardRecordingResponse {
+  discarded: boolean;
+}
+
 export interface PauseRecordingResponse {
   paused: boolean;
 }
@@ -168,6 +172,7 @@ interface MimikProtocol {
   getState(): GetStateResponse;
   startRecording(data: StartRecordingData): StartRecordingResponse;
   stopRecording(): StopRecordingResponse;
+  discardRecording(): DiscardRecordingResponse;
   pauseRecording(): PauseRecordingResponse;
   resumeRecording(): ResumeRecordingResponse;
   captureStep(data: CaptureStepData): CaptureStepResponse;

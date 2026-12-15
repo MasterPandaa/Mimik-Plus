@@ -1,13 +1,22 @@
-import { Sparkles, Trash2 } from 'lucide-react';
+import { CopyPlus, Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { i18n } from '#imports';
 import { isBlock, stepNumbers } from '@/core/guides/blocks';
-import { createSnapshot, deleteSteps, insertBlock, reorderSteps } from '@/core/guides/service';
-import type { BlockType, Screenshot, Step } from '@/core/guides/types';
+import {
+  copyStepsToGuide,
+  createSnapshot,
+  deleteSteps,
+  duplicateStep,
+  getGuides,
+  insertBlock,
+  reorderSteps,
+} from '@/core/guides/service';
+import type { BlockType, Guide, Screenshot, Step } from '@/core/guides/types';
 import { dominantRatio } from '@/core/screenshot/geometry';
 import { logger } from '@/lib/logger';
 import { useFullview } from '@/stores/fullview';
 import { Button } from '@/ui/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/ui/components/ui/popover';
 import BlockCard from '@/ui/shared/BlockCard';
 import CaptureTabDialog from '@/ui/shared/CaptureTabDialog';
 import ConfirmDialog from '@/ui/shared/ConfirmDialog';
@@ -59,6 +68,8 @@ export default function GuideStepList({
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  const [copyOpen, setCopyOpen] = useState(false);
+  const [otherGuides, setOtherGuides] = useState<Guide[]>([]);
   const anchorIndex = useRef<number | null>(null);
   const stepRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const frameRatio = dominantRatio(screenshots);
@@ -125,6 +136,32 @@ export default function GuideStepList({
       }
       return next;
     });
+  };
+
+  const handleDuplicateStep = async (stepId: string) => {
+    try {
+      if (await createSnapshot(guideId)) bumpHistoryRefresh();
+    } catch (err) {
+      logger.error('Snapshot before duplicate failed', err);
+    }
+    await duplicateStep(guideId, stepId);
+    onChanged?.();
+  };
+
+  const handleOpenCopyMenu = async (open: boolean) => {
+    setCopyOpen(open);
+    if (!open) return;
+    const all = await getGuides();
+    setOtherGuides(all.filter((g) => g.id !== guideId));
+  };
+
+  const handleCopySelected = async (target: string | 'new') => {
+    const ids = steps.filter((step) => selected.has(step.id)).map((step) => step.id);
+    await copyStepsToGuide(guideId, ids, target);
+    setCopyOpen(false);
+    setSelected(new Set());
+    anchorIndex.current = null;
+    onChanged?.();
   };
 
   const handleBulkDelete = async () => {
@@ -233,6 +270,7 @@ export default function GuideStepList({
                   frameRatio={frameRatio}
                   onDescriptionChange={onDescriptionChange}
                   onDelete={onDelete}
+                  onDuplicate={handleDuplicateStep}
                   onOpenEditor={onOpenEditor}
                   readOnly={readOnly}
                   hasApiKey={hasApiKey}
@@ -269,6 +307,36 @@ export default function GuideStepList({
               {i18n.t('editor.fillWithAi')}
             </Button>
           )}
+          <Popover open={copyOpen} onOpenChange={(open) => void handleOpenCopyMenu(open)}>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm">
+                <CopyPlus size={13} />
+                Copy to…
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="center" side="top" className="w-56 p-1.5">
+              <button
+                type="button"
+                onClick={() => void handleCopySelected('new')}
+                className="w-full text-left px-2.5 py-1.5 rounded-md text-[12px] font-semibold text-accent hover:bg-secondary transition-colors"
+              >
+                + New guide
+              </button>
+              {otherGuides.length > 0 && <div className="my-1 h-px bg-border" />}
+              <div className="max-h-48 overflow-y-auto space-y-0.5">
+                {otherGuides.map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => void handleCopySelected(g.id)}
+                    className="w-full text-left px-2.5 py-1.5 rounded-md text-[12px] text-foreground hover:bg-secondary truncate transition-colors"
+                  >
+                    {g.title}
+                  </button>
+                ))}
+              </div>
+            </PopoverContent>
+          </Popover>
           <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
             {i18n.t('common.cancel')}
           </Button>

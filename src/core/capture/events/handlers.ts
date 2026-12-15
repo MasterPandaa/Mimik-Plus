@@ -1,10 +1,11 @@
 import PQueue from 'p-queue';
+import type { ElementMeta } from '@/core/guides/types';
 import { DEFAULT_TARGET_COLOR } from '@/core/screenshot/types';
 import { localStorage } from '@/lib/browser-api';
 import { HoverRing } from '@/lib/hover-ring';
 import { logger } from '@/lib/logger';
 import { sendMessage } from '@/lib/messaging';
-import { extractDOMContext } from '../dom/context';
+import { type DOMContext, extractDOMContext } from '../dom/context';
 import { extractElementMeta, freezeRect } from '../dom/element-meta';
 import {
   eventTarget,
@@ -25,6 +26,21 @@ const PAINT_FRAMES = 3;
 const CAPTURE_BUDGET_MS = 2500;
 const EMBED_TAGS = new Set(['IFRAME', 'EMBED', 'OBJECT']);
 const EMBED_SELECTOR = 'iframe, embed, object';
+const MENU_ITEM_SELECTOR = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]';
+const BARE_MODIFIERS = new Set(['Control', 'Shift', 'Alt', 'Meta']);
+
+export function formatKeyShortcut(
+  e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey'>,
+): string | null {
+  if (BARE_MODIFIERS.has(e.key)) return null;
+  const parts: string[] = [];
+  if (e.ctrlKey) parts.push('Ctrl');
+  if (e.altKey) parts.push('Alt');
+  if (e.shiftKey && e.key.length > 1) parts.push('Shift');
+  if (e.metaKey) parts.push('Meta');
+  parts.push(e.key.length === 1 ? e.key.toUpperCase() : e.key);
+  return parts.join('+');
+}
 
 function focusInEmbed(): boolean {
   const active = document.activeElement;
@@ -63,6 +79,14 @@ class CaptureController {
   private dragStartX: number | null = null;
   private dragStartY: number | null = null;
   private dragStartElement: Element | null = null;
+  private pendingMenuItem: {
+    target: HTMLElement;
+    elementMeta: ElementMeta;
+    domContext: DOMContext;
+    point: { x: number; y: number };
+  } | null = null;
+  private captureKeyboardShortcuts = true;
+  private captureTypedText = true;
   private ring = new HoverRing(DEFAULT_TARGET_COLOR);
   private hovered: HTMLElement | null = null;
   private busy = false;
@@ -71,14 +95,22 @@ class CaptureController {
     private guideId: string,
     isTopFrame: boolean,
   ) {
-    this.input = new InputSession(guideId);
+    this.input = new InputSession(guideId, () => this.captureTypedText);
     this.listeners = [
       ['click', this.onClick.bind(this), ACTIVE_CAPTURE],
       ['auxclick', this.onAuxClick.bind(this), ACTIVE_CAPTURE],
+      ['contextmenu', this.onContextMenu.bind(this), PASSIVE_CAPTURE],
       ['keydown', this.onKeydown.bind(this), ACTIVE_CAPTURE],
       ['input', this.onInput.bind(this), PASSIVE_CAPTURE],
       ['focusout', this.onFocusOut.bind(this), PASSIVE_CAPTURE],
     ];
+    localStorage
+      .get(['captureKeyboardShortcuts', 'captureTypedText'])
+      .then((prefs) => {
+        if (prefs.captureKeyboardShortcuts === false) this.captureKeyboardShortcuts = false;
+        if (prefs.captureTypedText === false) this.captureTypedText = false;
+      })
+      .catch(() => {});
     if (isTopFrame) {
       this.listeners.push(
         ['copy', this.onClipboard.bind(this), PASSIVE_CAPTURE],
@@ -110,7 +142,7 @@ class CaptureController {
         guideId: this.guideId,
         action,
         elementMeta: point ? { ...elementMeta, clickPoint: point } : elementMeta,
-        domContext: extractDOMContext(target, action),
+        domContext: extractDOMContext(target, action, { includeTypedValue: this.captureTypedText }),
       });
     };
   }
@@ -212,11 +244,30 @@ class CaptureController {
   }
 
   private onAuxClick(e: Event) {
-    const raw = eventTarget(e);
+    const me = e as MouseEvent;
+    const raw = eventTarget(me);
     if (!raw || !(raw instanceof Element)) return;
     const target = findFocusableAncestor(raw);
     if (isMimikElement(target)) return;
-    this.enqueue(this.capture('auxclick', target, { x: (e as MouseEvent).clientX, y: (e as MouseEvent).clientY }));
+    const now = Date.now();
+    if (target === lastClickTarget && now - lastClickTime < DEDUP_MS) return;
+    lastClickTarget = target;
+    lastClickTime = now;
+    const action = me.button === 2 ? 'rightclick' : 'auxclick';
+    this.enqueue(this.capture(action, target, { x: me.clientX, y: me.clientY }));
+  }
+
+  private onContextMenu(e: Event) {
+    const me = e as MouseEvent;
+    const raw = eventTarget(me);
+    if (!raw || !(raw instanceof Element)) return;
+    const target = findFocusableAncestor(raw);
+    if (isMimikElement(target)) return;
+    const now = Date.now();
+    if (target === lastClickTarget && now - lastClickTime < DEDUP_MS) return;
+    lastClickTarget = target;
+    lastClickTime = now;
+    this.enqueue(this.capture('rightclick', target, { x: me.clientX, y: me.clientY }));
   }
 
   private onKeydown(e: Event) {
@@ -230,8 +281,11 @@ class CaptureController {
       return;
     }
 
+    if (!this.captureKeyboardShortcuts) return;
     if (isSensitiveField(target) || isTextField(target)) return;
-    this.enqueue(this.capture(`keydown:${ke.key}`, target));
+    const formatted = formatKeyShortcut(ke);
+    if (!formatted) return;
+    this.enqueue(this.capture(`keydown:${formatted}`, target));
   }
 
   private onInput(e: Event) {
@@ -284,11 +338,29 @@ class CaptureController {
     const pe = e as PointerEvent;
     this.dragStartX = pe.pageX;
     this.dragStartY = pe.pageY;
-    this.dragStartElement = eventTarget(pe);
+    const raw = eventTarget(pe);
+    this.dragStartElement = raw;
+
+    const menuItem = raw instanceof Element ? raw.closest(MENU_ITEM_SELECTOR) : null;
+    if (menuItem instanceof HTMLElement && !isMimikElement(menuItem)) {
+      const atEvent = freezeRect(menuItem);
+      const point = { x: pe.clientX, y: pe.clientY };
+      this.pendingMenuItem = {
+        target: menuItem,
+        elementMeta: { ...extractElementMeta(menuItem, atEvent), clickPoint: point },
+        domContext: extractDOMContext(menuItem, 'click', { includeTypedValue: this.captureTypedText }),
+        point,
+      };
+    } else {
+      this.pendingMenuItem = null;
+    }
   }
 
   private onPointerUp(e: Event) {
     const pe = e as PointerEvent;
+    const menuSnapshot = this.pendingMenuItem;
+    this.pendingMenuItem = null;
+
     if (this.dragStartX == null || this.dragStartY == null || !this.dragStartElement) {
       this.dragStartX = this.dragStartY = null;
       this.dragStartElement = null;
@@ -301,6 +373,20 @@ class CaptureController {
     if (dx >= DRAG_MIN_PX || dy >= DRAG_MIN_PX) {
       const target = findFocusableAncestor(this.dragStartElement);
       if (!isMimikElement(target)) this.enqueue(this.capture('drag', target));
+    } else if (menuSnapshot && !menuSnapshot.target.isConnected) {
+      const now = Date.now();
+      if (menuSnapshot.target !== lastClickTarget || now - lastClickTime >= DEDUP_MS) {
+        lastClickTarget = menuSnapshot.target;
+        lastClickTime = now;
+        this.enqueue(async () => {
+          await sendMessage('captureStep', {
+            guideId: this.guideId,
+            action: 'click',
+            elementMeta: menuSnapshot.elementMeta,
+            domContext: menuSnapshot.domContext,
+          });
+        });
+      }
     }
 
     this.dragStartX = this.dragStartY = null;

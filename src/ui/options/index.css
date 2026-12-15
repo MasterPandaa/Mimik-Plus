@@ -14,3 +14,7 @@ html, body, #root {
   background: radial-gradient(ellipse at center, #fafafc 0%, #f0f2fa 60%, #e5e8f4 100%);
   min-height: 100vh;
 }
+
+.dark #root {
+  background: radial-gradient(ellipse at center, #0e1120 0%, #090b14 100%);
+}

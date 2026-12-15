@@ -19,6 +19,7 @@ import VoiceStatus from './VoiceStatus';
 interface RecordingViewProps {
   guideId: string;
   onStop: () => void;
+  onDiscard?: () => void;
   voice: PanelVoiceUpdate;
   aiFailure: PanelAiUpdate | null;
   isPaused?: boolean;
@@ -37,7 +38,7 @@ interface LiveStep {
 }
 
 export default function RecordingView(props: RecordingViewProps) {
-  const { guideId, onStop, voice, aiFailure, isPaused: isPausedProp = false } = props;
+  const { guideId, onStop, onDiscard, voice, aiFailure, isPaused: isPausedProp = false } = props;
   const [steps, setSteps] = useState<LiveStep[]>([]);
   const [siteUrl, setSiteUrl] = useState('');
   const [isBlurring, setIsBlurring] = useState(false);
@@ -172,7 +173,7 @@ export default function RecordingView(props: RecordingViewProps) {
   return (
     <div className="flex flex-col h-screen bg-card relative">
       {/* Floating recording pill */}
-      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-border shadow-sm">
+      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-4 py-1.5 rounded-full bg-card/90 backdrop-blur-sm border border-border shadow-sm">
         <span
           className={`w-2 h-2 rounded-full ${
             isBlurring ? 'bg-accent' : isPaused ? 'bg-amber-500' : 'bg-destructive animate-pulse'
@@ -341,7 +342,17 @@ export default function RecordingView(props: RecordingViewProps) {
           <Tooltip>
             <TooltipTrigger asChild>
               <button
-                onClick={onStop}
+                type="button"
+                aria-label={i18n.t('recording.discard')}
+                onClick={() => {
+                  if (onDiscard) {
+                    if (steps.length === 0 || window.confirm('Discard this recording and delete captured steps?')) {
+                      onDiscard();
+                    }
+                  } else {
+                    onStop();
+                  }
+                }}
                 className="w-10 h-10 rounded-full border border-border flex items-center justify-center transition-colors text-purple hover:border-destructive/30 hover:text-destructive"
               >
                 <X size={16} />

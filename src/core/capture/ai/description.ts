@@ -2,7 +2,7 @@ import { generateText } from 'ai';
 import { localStorage } from '@/lib/browser-api';
 import type { DOMContext } from '../dom/context';
 import { serializeDOMContext } from '../dom/context';
-import { getLanguageSuffix, STEP_DESCRIPTION_PROMPT } from './prompts';
+import { getCustomPromptSuffix, getLanguageSuffix, STEP_DESCRIPTION_PROMPT } from './prompts';
 import { createModel } from './provider';
 
 /**
@@ -73,11 +73,15 @@ export async function getAIDescription(
   baseUrl?: string,
   headers?: Record<string, string>,
 ): Promise<string | null> {
-  const settings = await localStorage.get(['aiLanguage']);
+  const settings = await localStorage.get(['aiLanguage', 'aiCustomPrompt']);
   const locale = (settings.aiLanguage as string) || 'en';
+  const customSuffix = getCustomPromptSuffix(settings.aiCustomPrompt as string | undefined);
   const { text } = await generateText({
     model: createModel(provider, model, apiKey, baseUrl, headers),
-    prompt: STEP_DESCRIPTION_PROMPT.replace('{{context}}', serializeDOMContext(domContext)) + getLanguageSuffix(locale),
+    prompt:
+      STEP_DESCRIPTION_PROMPT.replace('{{context}}', serializeDOMContext(domContext)) +
+      getLanguageSuffix(locale) +
+      customSuffix,
     maxOutputTokens: 100,
   });
   const cleaned = cleanStepDescription(text);

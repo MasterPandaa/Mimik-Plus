@@ -63,6 +63,20 @@ export default defineConfig({
         128: 'icon128.png',
       },
       action: {},
+      commands: {
+        'toggle-recording': {
+          suggested_key: { default: 'Alt+Shift+1' },
+          description: 'Start or stop recording',
+        },
+        'toggle-pause': {
+          suggested_key: { default: 'Alt+Shift+2' },
+          description: 'Pause or resume recording',
+        },
+        'capture-step': {
+          suggested_key: { default: 'Alt+Shift+3' },
+          description: 'Capture a step right now',
+        },
+      },
       ...(isFirefox
         ? {
             sidebar_action: {

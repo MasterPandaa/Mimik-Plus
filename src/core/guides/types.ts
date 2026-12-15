@@ -7,6 +7,12 @@ import type { ExportOptions } from '@/core/export/options';
 import type { GuideMeSession } from '@/core/guideme/session';
 import type { ScreenshotEdits } from '@/core/screenshot/types';
 
+export interface VoiceTranscriptEntry {
+  stepId?: string;
+  text: string;
+  timestamp: number;
+}
+
 export interface Guide {
   id: string;
   title: string;
@@ -17,6 +23,7 @@ export interface Guide {
   starred: boolean;
   deletedAt: number | null;
   staging?: boolean;
+  voiceTranscript?: VoiceTranscriptEntry[];
 }
 
 export type DescriptionSource = 'narration' | 'ai' | 'heuristic' | 'manual';
@@ -72,7 +79,19 @@ export interface Settings {
   aiBaseUrl: string;
   aiCustomProviders: CustomProviderMap;
   aiLanguage: string;
+  aiStepDescriptions?: boolean;
+  aiGuideMeta?: boolean;
+  aiCustomPrompt?: string;
   uiLanguage?: string;
+  uiTheme?: 'system' | 'light' | 'dark';
+  recordingUiMode?: 'sidepanel' | 'floating';
+  captureKeyboardShortcuts?: boolean;
+  captureTypedText?: boolean;
+  ttsProvider?: 'openai' | 'elevenlabs' | 'custom';
+  ttsApiKey?: string;
+  ttsVoice?: string;
+  ttsModel?: string;
+  ttsBaseUrl?: string;
   voiceEnabled: boolean;
   voiceProvider: VoiceProvider;
   voiceApiKey: string;

@@ -11,9 +11,11 @@ export class InputSession {
 
   private guideId: string;
   private atEvent: FrozenRect | undefined;
+  private shouldCaptureText: () => boolean;
 
-  constructor(guideId: string) {
+  constructor(guideId: string, shouldCaptureText: () => boolean = () => true) {
     this.guideId = guideId;
+    this.shouldCaptureText = shouldCaptureText;
   }
 
   get active() {
@@ -26,7 +28,7 @@ export class InputSession {
       guideId: this.guideId,
       action: 'input',
       elementMeta: extractElementMeta(target, atEvent),
-      domContext: extractDOMContext(target, 'input'),
+      domContext: extractDOMContext(target, 'input', { includeTypedValue: this.shouldCaptureText() }),
     });
     if ('stepId' in res) {
       this.stepId = res.stepId;
@@ -38,7 +40,7 @@ export class InputSession {
     if (!this.stepId) return;
     this.atEvent = freezeRect(target);
     const label = getFieldLabel(target);
-    if (isSensitiveField(target) || isRedactedField(target)) {
+    if (isSensitiveField(target) || isRedactedField(target) || !this.shouldCaptureText()) {
       const description = isSensitiveField(target) ? i18n.t('steps.typeSecret') : i18n.t('steps.typeInto', [label]);
       sendMessage('updateInputStep', { stepId: this.stepId, description })
         .then((res) => {
@@ -73,7 +75,7 @@ export class InputSession {
     await sendMessage('finalizeInputStep', {
       stepId,
       elementMeta: extractElementMeta(target, atEvent),
-      domContext: extractDOMContext(target, 'input'),
+      domContext: extractDOMContext(target, 'input', { includeTypedValue: this.shouldCaptureText() }),
     });
   }
 }

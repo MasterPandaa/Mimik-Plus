@@ -2,6 +2,7 @@ import { browser, defineBackground } from '#imports';
 import { rewriteSelection } from '@/core/capture/ai/rewrite';
 import { validateApiKey } from '@/core/capture/ai/validate';
 import { CaptureState } from '@/core/capture/machine';
+import { isRecordableUrl } from '@/core/capture/recordable-tabs';
 import { stepRequiresManual } from '@/core/guideme/manual';
 import { advanceSession, cancelSession, completeSession, getSession, startSession } from '@/core/guideme/session';
 import { actionSteps } from '@/core/guides/blocks';
@@ -13,6 +14,7 @@ import {
   getScreenshotsForSteps,
   getStepsForGuide,
   mergeGuideInto,
+  permanentlyDeleteGuide,
 } from '@/core/guides/service';
 import type { Step } from '@/core/guides/types';
 import {
@@ -37,7 +39,12 @@ import {
 } from './guide-meta';
 import { registerNavigationListeners } from './navigation';
 import { handleGenerateStepDescriptions } from './step-ai';
-import { handleCaptureStep, handleFinalizeInputStep, handleUpdateInputStep } from './step-pipeline';
+import {
+  handleCaptureStep,
+  handleFinalizeInputStep,
+  handleManualCaptureStep,
+  handleUpdateInputStep,
+} from './step-pipeline';
 import { broadcastStartCapture, broadcastStopCapture, showNotificationOnTab } from './tab-manager';
 import {
   canStartNarrationNow,
@@ -130,7 +137,7 @@ export default defineBackground(() => {
     return getStateUpdate();
   });
 
-  onMessage('startRecording', async ({ data }) => {
+  async function performStartRecording(data: { url: string; insertTargetGuideId?: string; insertAtIndex?: number }) {
     await waitUntilReady();
     const actor = getActor();
     actor.send({
@@ -150,9 +157,9 @@ export default defineBackground(() => {
 
     await broadcastStartCapture(guideId);
     return { guideId };
-  });
+  }
 
-  onMessage('stopRecording', async () => {
+  async function performStopRecording() {
     await waitUntilReady();
     const actor = getActor();
     const { currentGuideId: guideId, insertTargetGuideId, insertAtIndex } = actor.getSnapshot().context;
@@ -171,9 +178,23 @@ export default defineBackground(() => {
     if (guideId) generateGuideMetaOnStop(guideId).catch(() => {});
 
     return { success: true, guideId: guideId ?? undefined, inserted: false };
-  });
+  }
 
-  onMessage('pauseRecording', async () => {
+  async function performDiscardRecording() {
+    await waitUntilReady();
+    const actor = getActor();
+    const guideId = actor.getSnapshot().context.currentGuideId;
+    await broadcastStopCapture();
+    actor.send({ type: 'STOP_RECORDING' });
+    if (guideId) {
+      void stopVoiceNarration(guideId);
+      await permanentlyDeleteGuide(guideId);
+      return { discarded: true };
+    }
+    return { discarded: false };
+  }
+
+  async function performPauseRecording() {
     await waitUntilReady();
     const actor = getActor();
     if (actor.getSnapshot().value === CaptureState.RECORDING) {
@@ -182,9 +203,9 @@ export default defineBackground(() => {
       return { paused: true };
     }
     return { paused: false };
-  });
+  }
 
-  onMessage('resumeRecording', async () => {
+  async function performResumeRecording() {
     await waitUntilReady();
     const actor = getActor();
     if (actor.getSnapshot().value === CaptureState.PAUSED) {
@@ -196,7 +217,42 @@ export default defineBackground(() => {
       return { resumed: true };
     }
     return { resumed: false };
+  }
+
+  browser.commands?.onCommand?.addListener(async (command) => {
+    await waitUntilReady();
+    const state = getActor().getSnapshot().value;
+    if (command === 'toggle-recording') {
+      if (state === CaptureState.IDLE) {
+        const activeTab = await getActiveTab();
+        if (activeTab?.url && isRecordableUrl(activeTab.url)) {
+          await performStartRecording({ url: activeTab.url });
+        }
+      } else {
+        await performStopRecording();
+      }
+      return;
+    }
+    if (command === 'toggle-pause') {
+      if (state === CaptureState.RECORDING) await performPauseRecording();
+      else if (state === CaptureState.PAUSED) await performResumeRecording();
+      return;
+    }
+    if (command === 'capture-step' && state === CaptureState.RECORDING) {
+      const activeTab = await getActiveTab();
+      await handleManualCaptureStep(activeTab?.url, activeTab?.title, activeTab?.windowId);
+    }
   });
+
+  onMessage('startRecording', ({ data }) => performStartRecording(data));
+
+  onMessage('stopRecording', () => performStopRecording());
+
+  onMessage('discardRecording', () => performDiscardRecording());
+
+  onMessage('pauseRecording', () => performPauseRecording());
+
+  onMessage('resumeRecording', () => performResumeRecording());
 
   onMessage('startNarration', async () => ({ started: await startNarrationIfPossible() }));
 

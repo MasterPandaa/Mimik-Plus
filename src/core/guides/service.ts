@@ -3,7 +3,16 @@ import type { NarrationUpdate } from '@/core/capture/voice/narration-updates';
 import type { ScreenshotEdits } from '@/core/screenshot/types';
 import { db } from './db';
 import { hashPayload } from './snapshot-hash';
-import type { BlockType, CalloutVariant, DescriptionSource, Guide, Screenshot, Snapshot, Step } from './types';
+import type {
+  BlockType,
+  CalloutVariant,
+  DescriptionSource,
+  Guide,
+  Screenshot,
+  Snapshot,
+  Step,
+  VoiceTranscriptEntry,
+} from './types';
 
 export type GuideChangeEvent = { type: 'starred'; id: string; starred: boolean } | { type: 'mutated' };
 
@@ -282,6 +291,224 @@ export async function deleteStep(guideId: string, stepId: string): Promise<void>
   await deleteSteps(guideId, [stepId]);
 }
 
+function cloneScreenshotRecord(source: Screenshot, newStepId: string): Screenshot {
+  return {
+    ...source,
+    id: crypto.randomUUID(),
+    stepId: newStepId,
+    bounds: source.bounds ? { ...source.bounds } : undefined,
+    clickPoint: source.clickPoint ? { ...source.clickPoint } : undefined,
+    edits: source.edits ? structuredClone(source.edits) : undefined,
+  };
+}
+
+function cloneStepRecord(source: Step, targetGuideId: string, newScreenshotId?: string): Step {
+  return {
+    ...source,
+    id: crypto.randomUUID(),
+    guideId: targetGuideId,
+    screenshotId: newScreenshotId,
+    elementMeta: source.elementMeta ? structuredClone(source.elementMeta) : undefined,
+    aiPending: false,
+  };
+}
+
+export async function duplicateGuide(sourceGuideId: string): Promise<Guide | null> {
+  const created = await db.transaction('rw', db.guides, db.steps, db.screenshots, async () => {
+    const source = await db.guides.get(sourceGuideId);
+    if (!source) return null;
+
+    const sourceSteps = await db.steps.where('guideId').equals(sourceGuideId).sortBy('index');
+    const sourceScreenshotIds = sourceSteps.map((s) => s.screenshotId).filter(Boolean) as string[];
+    const sourceScreenshots =
+      sourceScreenshotIds.length > 0 ? await db.screenshots.where('id').anyOf(sourceScreenshotIds).toArray() : [];
+    const screenshotById = new Map(sourceScreenshots.map((sc) => [sc.id, sc]));
+
+    const now = Date.now();
+    const newGuideId = crypto.randomUUID();
+    const newSteps: Step[] = [];
+    const newScreenshots: Screenshot[] = [];
+
+    for (let i = 0; i < sourceSteps.length; i++) {
+      const orig = sourceSteps[i];
+      const origShot = orig.screenshotId ? screenshotById.get(orig.screenshotId) : undefined;
+      const clonedStep = cloneStepRecord(orig, newGuideId, undefined);
+      clonedStep.index = i;
+      if (origShot) {
+        const clonedShot = cloneScreenshotRecord(origShot, clonedStep.id);
+        clonedStep.screenshotId = clonedShot.id;
+        newScreenshots.push(clonedShot);
+      }
+      newSteps.push(clonedStep);
+    }
+
+    const newGuide: Guide = {
+      ...source,
+      id: newGuideId,
+      title: `${source.title} (Copy)`,
+      createdAt: now,
+      updatedAt: now,
+      stepIds: newSteps.map((s) => s.id),
+      starred: false,
+      deletedAt: null,
+      staging: false,
+    };
+
+    await db.guides.add(newGuide);
+    if (newSteps.length > 0) await db.steps.bulkAdd(newSteps);
+    if (newScreenshots.length > 0) await db.screenshots.bulkAdd(newScreenshots);
+    return newGuide;
+  });
+
+  if (created) notifyGuidesChanged({ type: 'mutated' });
+  return created;
+}
+
+export async function duplicateStep(guideId: string, stepId: string): Promise<Step | null> {
+  const cloned = await db.transaction('rw', db.guides, db.steps, db.screenshots, async () => {
+    const steps = await db.steps.where('guideId').equals(guideId).sortBy('index');
+    const idx = steps.findIndex((s) => s.id === stepId);
+    if (idx === -1) return null;
+
+    const orig = steps[idx];
+    const origShot = orig.screenshotId ? await db.screenshots.get(orig.screenshotId) : undefined;
+    const newStep = cloneStepRecord(orig, guideId, undefined);
+
+    if (origShot) {
+      const newShot = cloneScreenshotRecord(origShot, newStep.id);
+      newStep.screenshotId = newShot.id;
+      await db.screenshots.add(newShot);
+    }
+
+    steps.splice(idx + 1, 0, newStep);
+    const reindexed = steps.map((step, index) => ({ ...step, index }));
+    await db.steps.bulkPut(reindexed);
+    await db.guides.update(guideId, { stepIds: reindexed.map((s) => s.id), updatedAt: Date.now() });
+    return reindexed[idx + 1];
+  });
+
+  if (cloned) notifyGuidesChanged({ type: 'mutated' });
+  return cloned;
+}
+
+export async function copyStepsToGuide(
+  sourceGuideId: string,
+  stepIds: readonly string[],
+  targetGuideId: string | 'new',
+): Promise<{ targetGuideId: string; copiedCount: number }> {
+  const selectedSet = new Set(stepIds);
+  if (selectedSet.size === 0) return { targetGuideId: targetGuideId === 'new' ? '' : targetGuideId, copiedCount: 0 };
+
+  const result = await db.transaction('rw', db.guides, db.steps, db.screenshots, async () => {
+    const sourceSteps = (await db.steps.where('guideId').equals(sourceGuideId).sortBy('index')).filter((s) =>
+      selectedSet.has(s.id),
+    );
+    if (sourceSteps.length === 0)
+      return { targetGuideId: targetGuideId === 'new' ? '' : targetGuideId, copiedCount: 0 };
+
+    let resolvedTargetId = targetGuideId;
+    if (targetGuideId === 'new') {
+      const sourceGuide = await db.guides.get(sourceGuideId);
+      const now = Date.now();
+      resolvedTargetId = crypto.randomUUID();
+      await db.guides.add({
+        id: resolvedTargetId,
+        title: sourceGuide ? `${sourceGuide.title} (Excerpt)` : 'Copied Steps',
+        createdAt: now,
+        updatedAt: now,
+        stepIds: [],
+        starred: false,
+        deletedAt: null,
+      });
+    } else {
+      const existingTarget = await db.guides.get(targetGuideId);
+      if (!existingTarget) return { targetGuideId, copiedCount: 0 };
+    }
+
+    const sourceShotIds = sourceSteps.map((s) => s.screenshotId).filter(Boolean) as string[];
+    const sourceShots = sourceShotIds.length > 0 ? await db.screenshots.where('id').anyOf(sourceShotIds).toArray() : [];
+    const shotById = new Map(sourceShots.map((sc) => [sc.id, sc]));
+
+    const existingSteps = await db.steps.where('guideId').equals(resolvedTargetId).sortBy('index');
+    const newSteps: Step[] = [];
+    const newShots: Screenshot[] = [];
+
+    for (const orig of sourceSteps) {
+      const origShot = orig.screenshotId ? shotById.get(orig.screenshotId) : undefined;
+      const clonedStep = cloneStepRecord(orig, resolvedTargetId, undefined);
+      if (origShot) {
+        const clonedShot = cloneScreenshotRecord(origShot, clonedStep.id);
+        clonedStep.screenshotId = clonedShot.id;
+        newShots.push(clonedShot);
+      }
+      newSteps.push(clonedStep);
+    }
+
+    const combined = [...existingSteps, ...newSteps].map((step, index) => ({ ...step, index }));
+    if (newShots.length > 0) await db.screenshots.bulkAdd(newShots);
+    await db.steps.bulkPut(combined);
+    await db.guides.update(resolvedTargetId, {
+      stepIds: combined.map((s) => s.id),
+      updatedAt: Date.now(),
+    });
+
+    return { targetGuideId: resolvedTargetId, copiedCount: newSteps.length };
+  });
+
+  if (result.copiedCount > 0) notifyGuidesChanged({ type: 'mutated' });
+  return result;
+}
+
+function normalizeHostInput(raw: string): { host: string; protocol?: string } | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = /^https?:\/\//i.test(trimmed) ? new URL(trimmed) : new URL(`https://${trimmed}`);
+    if (!parsed.host) return null;
+    return {
+      host: parsed.host,
+      protocol: /^https?:\/\//i.test(trimmed) ? parsed.protocol : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function replaceGuideHost(guideId: string, fromHost: string, toHost: string): Promise<number> {
+  const from = normalizeHostInput(fromHost);
+  const to = normalizeHostInput(toHost);
+  if (!from || !to) return 0;
+
+  const updated = await db.transaction('rw', db.steps, db.guides, async () => {
+    const steps = await db.steps.where('guideId').equals(guideId).toArray();
+    let count = 0;
+    const targetFrom = from.host.toLowerCase();
+
+    for (const step of steps) {
+      if (!step.url) continue;
+      try {
+        const parsed = new URL(step.url);
+        if (parsed.host.toLowerCase() !== targetFrom) continue;
+        parsed.host = to.host;
+        if (to.protocol) parsed.protocol = to.protocol;
+        const nextUrl = parsed.toString();
+        if (nextUrl !== step.url) {
+          await db.steps.update(step.id, { url: nextUrl });
+          count += 1;
+        }
+      } catch {
+        // skip non-URL step values
+      }
+    }
+
+    if (count > 0) await db.guides.update(guideId, { updatedAt: Date.now() });
+    return count;
+  });
+
+  if (updated > 0) notifyGuidesChanged({ type: 'mutated' });
+  return updated;
+}
+
 export async function getGuideDomain(guideId: string): Promise<string> {
   const { getMostCommonDomain } = await import('@/lib/utils');
   const steps = await db.steps.where('guideId').equals(guideId).sortBy('index');
@@ -401,4 +628,33 @@ export async function revertToSnapshot(snapshotId: string): Promise<Snapshot | n
   });
   if (undo) notifyGuidesChanged({ type: 'mutated' });
   return undo;
+}
+
+export async function saveImportedGuide(guide: Guide, steps: Step[], screenshots: Screenshot[]): Promise<Guide> {
+  await db.transaction('rw', db.guides, db.steps, db.screenshots, async () => {
+    await db.guides.add(guide);
+    if (steps.length > 0) await db.steps.bulkAdd(steps);
+    if (screenshots.length > 0) await db.screenshots.bulkAdd(screenshots);
+  });
+  notifyGuidesChanged({ type: 'mutated' });
+  return guide;
+}
+
+export async function appendGuideTranscript(guideId: string, entries: VoiceTranscriptEntry[]): Promise<void> {
+  if (entries.length === 0) return;
+  await db.transaction('rw', db.guides, async () => {
+    const guide = await db.guides.get(guideId);
+    if (!guide) return;
+    const existing = guide.voiceTranscript ?? [];
+    await db.guides.update(guideId, {
+      voiceTranscript: [...existing, ...entries],
+      updatedAt: Date.now(),
+    });
+  });
+  notifyGuidesChanged({ type: 'mutated' });
+}
+
+export async function clearGuideTranscript(guideId: string): Promise<void> {
+  await db.guides.update(guideId, { voiceTranscript: undefined, updatedAt: Date.now() });
+  notifyGuidesChanged({ type: 'mutated' });
 }

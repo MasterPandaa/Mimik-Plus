@@ -1,16 +1,23 @@
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from '#imports';
 import { BlurManager } from '@/core/blur/manager';
+import { FloatingRecordingCard } from '@/core/capture/floating-card';
 import { CaptureSession } from '@/core/capture/session';
 import { updateUrl } from '@/core/capture/spa-nav';
 import { showStartNotification } from '@/core/capture/start-notification';
 import { GuideMeController } from '@/core/guideme/content';
+import { localStorage } from '@/lib/browser-api';
 import { logger } from '@/lib/logger';
 import { TabMessage } from '@/lib/tab-messages';
 
 const CLEANUP_EVENT = `mimik_cleanup_${browser.runtime.id}`;
 
-function createTabMessageHandler(session: CaptureSession, guideMe: GuideMeController, blurManager: BlurManager) {
+function createTabMessageHandler(
+  session: CaptureSession,
+  guideMe: GuideMeController,
+  blurManager: BlurManager,
+  floatingCard: FloatingRecordingCard,
+) {
   return function handleTabMessage(msg: Record<string, unknown>, _sender: unknown, sendResponse: (r: unknown) => void) {
     if (session.isDisabled) return false;
 
@@ -26,12 +33,21 @@ function createTabMessageHandler(session: CaptureSession, guideMe: GuideMeContro
       case TabMessage.START_CAPTURE:
         if (msg.guideId) {
           session.start(msg.guideId as string);
+          if (window.self === window.top) {
+            localStorage
+              .get(['recordingUiMode'])
+              .then(({ recordingUiMode }) => {
+                if (recordingUiMode === 'floating') floatingCard.mount();
+              })
+              .catch(() => {});
+          }
           sendResponse({ started: true });
         }
         return true;
 
       case TabMessage.STOP_CAPTURE:
         session.stop();
+        floatingCard.unmount();
         sendResponse({ stopped: true });
         return true;
 
@@ -77,11 +93,13 @@ export default defineContentScript({
     const session = new CaptureSession();
     const guideMe = new GuideMeController();
     const blurManager = new BlurManager();
-    const handleTabMessage = createTabMessageHandler(session, guideMe, blurManager);
+    const floatingCard = new FloatingRecordingCard();
+    const handleTabMessage = createTabMessageHandler(session, guideMe, blurManager, floatingCard);
 
     document.addEventListener(CLEANUP_EVENT, () => {
       session.dispose();
       guideMe.dispose();
+      floatingCard.unmount();
       browser.runtime.onMessage.removeListener(handleTabMessage);
       blurManager.stop();
     });

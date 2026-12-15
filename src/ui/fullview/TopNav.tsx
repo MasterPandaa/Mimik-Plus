@@ -1,4 +1,15 @@
-import { Check, ChevronRight, Download, FileText, History, Pencil, Search, Star, Trash2 } from 'lucide-react';
+import {
+  Check,
+  ChevronRight,
+  Download,
+  FileText,
+  History,
+  ListOrdered,
+  Pencil,
+  Search,
+  Star,
+  Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { i18n } from '#imports';
 import { createSnapshot } from '@/core/guides/service';
@@ -33,6 +44,8 @@ export default function TopNav({ route }: TopNavProps) {
     setEditing,
     historyOpen,
     setHistoryOpen,
+    contentsOpen,
+    setContentsOpen,
     bumpHistoryRefresh,
   } = useFullview((s) => ({
     counts: s.counts,
@@ -44,6 +57,8 @@ export default function TopNav({ route }: TopNavProps) {
     setEditing: s.setEditing,
     historyOpen: s.historyOpen,
     setHistoryOpen: s.setHistoryOpen,
+    contentsOpen: s.contentsOpen,
+    setContentsOpen: s.setContentsOpen,
     bumpHistoryRefresh: s.bumpHistoryRefresh,
   }));
   const [exportOpen, setExportOpen] = useState(false);
@@ -135,6 +150,10 @@ export default function TopNav({ route }: TopNavProps) {
             <Button size="sm" variant="ghost" onClick={() => toggleEditing(exportData.guideId)} className={NAV_CONTROL}>
               {editing ? <Check size={14} /> : <Pencil size={14} />}
               {editing ? i18n.t('editor.done') : i18n.t('editor.edit')}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setContentsOpen(!contentsOpen)} className={NAV_CONTROL}>
+              <ListOrdered size={14} />
+              Contents
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setHistoryOpen(!historyOpen)} className={NAV_CONTROL}>
               <History size={14} />

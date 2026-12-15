@@ -1,4 +1,4 @@
-import { FileCode, FileDown, FileImage, FileText, Loader2, Video } from 'lucide-react';
+import { FileArchive, FileCode, FileDown, FileImage, FileText, Loader2, Video } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { i18n } from '#imports';
 import { downloadBlob, downloadText, safeFilename } from '@/core/export/download';
@@ -33,7 +33,7 @@ interface ExportPreviewModalProps {
   screenshots: Map<string, Screenshot>;
 }
 
-type ExportFormat = 'docx' | 'gif' | 'html' | 'markdown' | 'pdf' | 'video';
+type ExportFormat = 'docx' | 'gif' | 'html' | 'markdown' | 'mimik' | 'pdf' | 'video';
 type PreviewMode = 'document' | 'video';
 
 export default function ExportPreviewModal({ open, onOpenChange, guide, steps, screenshots }: ExportPreviewModalProps) {
@@ -163,6 +163,10 @@ export default function ExportPreviewModal({ open, onOpenChange, guide, steps, s
           onProgress: (encoded, frames) => setDownloadProgress(frames > 0 ? encoded / frames : 0),
         });
         downloadBlob(blob, safeFilename(guide.title, extension));
+      } else if (format === 'mimik') {
+        const { exportGuideAsMimik } = await import('@/core/export/mimik-archive');
+        const payload = await exportGuideAsMimik(guide, steps, screenshots);
+        downloadText(payload, safeFilename(guide.title, 'mimik'), 'application/json');
       } else {
         const { exportGuideAsMarkdown } = await import('@/core/export/markdown-export');
         const md = await exportGuideAsMarkdown(guide, steps, screenshots);
@@ -197,6 +201,7 @@ export default function ExportPreviewModal({ open, onOpenChange, guide, steps, s
     { key: 'docx', icon: FileText, label: i18n.t('exportMenu.docx') },
     { key: 'html', icon: FileCode, label: i18n.t('exportMenu.html') },
     { key: 'markdown', icon: FileText, label: i18n.t('exportMenu.markdown') },
+    { key: 'mimik', icon: FileArchive, label: '.mimik' },
     { key: 'gif', icon: FileImage, label: i18n.t('exportMenu.gif') },
     ...(videoSupported ? [{ key: 'video' as const, icon: Video, label: i18n.t('exportMenu.video') }] : []),
   ];
@@ -277,6 +282,29 @@ export default function ExportPreviewModal({ open, onOpenChange, guide, steps, s
                       {i18n.t(`exportPreview.res_${value}`)}
                     </button>
                   ))}
+                </div>
+                <div className="flex items-start justify-between gap-3 mt-3">
+                  <div>
+                    <div className="text-[12px] font-semibold text-foreground">Voice-over (TTS)</div>
+                    <div className="text-[10px] text-muted-foreground leading-snug">
+                      Narrate each step using your TTS settings
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Voice-over (TTS)"
+                    aria-pressed={Boolean(options.voiceover)}
+                    onClick={() => update({ voiceover: !options.voiceover })}
+                    className={`w-9 h-5 rounded-full transition-colors relative shrink-0 mt-0.5 ${
+                      options.voiceover ? 'bg-accent' : 'bg-border'
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${
+                        options.voiceover ? 'translate-x-4' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
                 </div>
               </div>
             )}

@@ -1,7 +1,7 @@
 import { generateObject, generateText, jsonSchema } from 'ai';
 import { localStorage } from '@/lib/browser-api';
 import { logger } from '@/lib/logger';
-import { GUIDE_META_JSON_SUFFIX, GUIDE_META_PROMPT, getMetaLanguageSuffix } from './prompts';
+import { GUIDE_META_JSON_SUFFIX, GUIDE_META_PROMPT, getCustomPromptSuffix, getMetaLanguageSuffix } from './prompts';
 import { createModel } from './provider';
 
 export interface GuideMeta {
@@ -64,9 +64,10 @@ export async function generateGuideMeta(
   if (steps.length === 0) return null;
 
   const formatted = steps.map((s, i) => `${i + 1}. [${s.url}] ${s.description}`).join('\n');
-  const settings = await localStorage.get(['aiLanguage']);
+  const settings = await localStorage.get(['aiLanguage', 'aiCustomPrompt']);
   const locale = (settings.aiLanguage as string) || 'en';
-  const prompt = GUIDE_META_PROMPT.replace('{{steps}}', formatted) + getMetaLanguageSuffix(locale);
+  const customSuffix = getCustomPromptSuffix(settings.aiCustomPrompt as string | undefined);
+  const prompt = GUIDE_META_PROMPT.replace('{{steps}}', formatted) + getMetaLanguageSuffix(locale) + customSuffix;
   const aiModel = createModel(provider, model, apiKey, baseUrl, headers);
 
   try {

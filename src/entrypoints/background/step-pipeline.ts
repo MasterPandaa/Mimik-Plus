@@ -58,7 +58,9 @@ async function takeScreenshot(stepId: string, meta: ElementMeta, windowId?: numb
 }
 
 async function hasAiAuth(): Promise<boolean> {
-  return resolveAiRuntime(await localStorage.get([...AI_RUNTIME_SETTINGS])) !== null;
+  const settings = await localStorage.get([...AI_RUNTIME_SETTINGS, 'aiStepDescriptions']);
+  if (settings.aiStepDescriptions === false) return false;
+  return resolveAiRuntime(settings) !== null;
 }
 
 async function tryAIDescription(stepId: string, domContext: DOMContext) {
@@ -118,6 +120,60 @@ export async function handleCaptureStep(data: CaptureStepData, windowId?: number
   }
 
   if (narrationCapturing) void flushNarrationForStep(guideId, stepId, timestamp);
+
+  return { stepId };
+}
+
+export async function handleManualCaptureStep(
+  url?: string,
+  title?: string,
+  windowId?: number,
+): Promise<CaptureStepResponse> {
+  const snap = getActor().getSnapshot();
+  if (snap.value !== CaptureState.RECORDING) return { ignored: true };
+
+  const stepIndex = snap.context.stepCount;
+  getActor().send({ type: 'USER_ACTION' });
+
+  const guideId = snap.context.currentGuideId!;
+  const stepId = crypto.randomUUID();
+  let screenshotId: string | undefined;
+
+  try {
+    const dataUrl = await captureVisibleTab('jpeg', 90, windowId);
+    const blob = await fetch(dataUrl).then((r) => r.blob());
+    const img = await createImageBitmap(blob);
+    const screenshot: Screenshot = {
+      id: crypto.randomUUID(),
+      stepId,
+      blob,
+      mimeType: 'image/jpeg',
+      width: img.width,
+      height: img.height,
+    };
+    img.close();
+    await saveScreenshot(screenshot);
+    screenshotId = screenshot.id;
+  } catch (err) {
+    logger.warn('Manual screenshot capture failed', err);
+  }
+
+  const timestamp = Date.now();
+  const description = title?.trim() ? `Capture "${title.trim()}"` : 'Capture screen';
+  await createStep({
+    id: stepId,
+    guideId,
+    index: stepIndex,
+    description,
+    action: 'click',
+    url: url || snap.context.currentUrl,
+    timestamp,
+    screenshotId,
+    descriptionSource: 'heuristic',
+  });
+  await addStepToGuide(guideId, stepId);
+
+  if (getVoiceUpdate().phase === 'recording') void flushNarrationForStep(guideId, stepId, timestamp);
 
   return { stepId };
 }

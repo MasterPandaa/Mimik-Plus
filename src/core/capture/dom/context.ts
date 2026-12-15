@@ -33,6 +33,27 @@ const INTERACTIVE_SELECTOR =
 const MAX_WALK_UP = 3;
 const MAX_SIBLINGS = 10;
 
+const INTERNAL_ID_PATTERNS = [
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, // UUID
+  /^:?r[0-9a-z]+:?$/i, // React useId (:r0:, :r1a:)
+  /^(?:radix|headlessui|mui|rc_select|ember|ng-c|vue|downshift|react-select)[-_:.]/i,
+  /^(?=.*\d)[0-9a-f]{8,}$/i, // Long hex hash with digits
+  /^[a-z]{1,3}[-_]\d{4,}$/i, // Short prefix + long numeric id
+];
+
+export function isInternalIdentifier(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.includes(' ')) return false;
+  return INTERNAL_ID_PATTERNS.some((pattern) => pattern.test(trimmed));
+}
+
+function sanitizeLabel(value: string | null): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed || isInternalIdentifier(trimmed)) return null;
+  return trimmed;
+}
+
 function textOf(el: Element | null): string | null {
   return el?.textContent?.trim() || null;
 }
@@ -68,24 +89,27 @@ function getLabelForInput(el: Element): string | null {
 
 function getAccessibleName(el: Element): string | null {
   return (
-    attr(el, 'aria-label') ??
-    resolveAriaLabelledBy(el) ??
-    (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement
-      ? getLabelForInput(el)
-      : null) ??
-    ((el.textContent?.trim()?.length ?? 0) <= 80 ? el.textContent?.trim() || null : null) ??
-    attr(el, 'title') ??
-    attr(el, 'placeholder')
+    sanitizeLabel(attr(el, 'aria-label')) ??
+    sanitizeLabel(resolveAriaLabelledBy(el)) ??
+    sanitizeLabel(
+      el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement
+        ? getLabelForInput(el)
+        : null,
+    ) ??
+    sanitizeLabel((el.textContent?.trim()?.length ?? 0) <= 80 ? el.textContent?.trim() || null : null) ??
+    sanitizeLabel(attr(el, 'title')) ??
+    sanitizeLabel(attr(el, 'placeholder'))
   );
 }
 
-function getElementValue(el: Element): string | null {
+function getElementValue(el: Element, includeTypedValue = true): string | null {
   if (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio'))
     return el.checked ? 'checked' : 'unchecked';
   if (el instanceof HTMLInputElement && el.type === 'password') return '***';
   if (isRedactedField(el)) return '***';
-  if (el instanceof HTMLInputElement && el.value) return `value=${el.value.slice(0, 50)}`;
-  if (el instanceof HTMLTextAreaElement && el.value) return `value=${el.value.slice(0, 50)}`;
+  if (el instanceof HTMLInputElement && el.value) return includeTypedValue ? `value=${el.value.slice(0, 50)}` : '***';
+  if (el instanceof HTMLTextAreaElement && el.value)
+    return includeTypedValue ? `value=${el.value.slice(0, 50)}` : '***';
   if (el instanceof HTMLSelectElement && el.selectedOptions.length)
     return `selected=${el.selectedOptions[0].text.slice(0, 50)}`;
   if (attr(el, 'aria-checked')) return attr(el, 'aria-checked') === 'true' ? 'checked' : 'unchecked';
@@ -96,7 +120,9 @@ function getElementValue(el: Element): string | null {
 
 function getContainerLabel(el: Element): string | null {
   return (
-    attr(el, 'aria-label') ?? textOf(el.querySelector(':scope > legend, :scope > caption')) ?? resolveAriaLabelledBy(el)
+    sanitizeLabel(attr(el, 'aria-label')) ??
+    sanitizeLabel(textOf(el.querySelector(':scope > legend, :scope > caption'))) ??
+    sanitizeLabel(resolveAriaLabelledBy(el))
   );
 }
 
@@ -144,7 +170,7 @@ function findNearestHeading(el: Element): string | null {
   return closest ? (textOf(closest)?.slice(0, 100) ?? null) : null;
 }
 
-function collectSiblings(el: Element, container: Element | null): SiblingElement[] {
+function collectSiblings(el: Element, container: Element | null, includeTypedValue = true): SiblingElement[] {
   const parent = container ?? el.parentElement;
   if (!parent) return [];
 
@@ -156,13 +182,18 @@ function collectSiblings(el: Element, container: Element | null): SiblingElement
       tag: sib.tagName.toLowerCase(),
       role: attr(sib, 'role'),
       name: getAccessibleName(sib),
-      value: getElementValue(sib),
+      value: getElementValue(sib, includeTypedValue),
     });
   }
   return result;
 }
 
-export function extractDOMContext(el: HTMLElement, action: string): DOMContext {
+export function extractDOMContext(
+  el: HTMLElement,
+  action: string,
+  options: { includeTypedValue?: boolean } = {},
+): DOMContext {
+  const includeTypedValue = options.includeTypedValue ?? true;
   const container = findContainer(el);
   const containerEl = container
     ? el.closest(`${container.tag}${container.role ? `[role="${container.role}"]` : ''}`)
@@ -172,12 +203,12 @@ export function extractDOMContext(el: HTMLElement, action: string): DOMContext {
     page: { title: document.title, path: location.pathname },
     container,
     heading: findNearestHeading(el),
-    siblings: collectSiblings(el, containerEl),
+    siblings: collectSiblings(el, containerEl, includeTypedValue),
     target: {
       tag: el.tagName.toLowerCase(),
       role: attr(el, 'role'),
       name: getAccessibleName(el),
-      value: getElementValue(el),
+      value: getElementValue(el, includeTypedValue),
       action,
     },
   };

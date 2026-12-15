@@ -7,14 +7,19 @@ import {
   EyeOff,
   Globe,
   ImageIcon,
+  Keyboard,
   Mic,
+  Monitor,
+  Moon,
   Pencil,
   Shield,
   Sparkles,
   Star,
+  Sun,
   Target,
   Trash2,
   TriangleAlert,
+  Volume2,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { i18n } from '#imports';
@@ -44,10 +49,23 @@ import { VOICE_CUSTOM_PROVIDER } from '@/core/capture/ai/validate';
 import { hasVoiceApiKey, normalizeVoiceProvider, resolveVoiceApiKey } from '@/core/capture/voice/api-key';
 import type { VoiceProvider } from '@/core/capture/voice/transcribe';
 import { type BrandLogo, defaultFooterLine, makeBrandLogo } from '@/core/export/branding';
+import {
+  defaultTtsModel,
+  defaultTtsVoice,
+  ELEVENLABS_DEFAULT_VOICES,
+  ELEVENLABS_TTS_MODELS,
+  hasTtsConfig,
+  normalizeTtsProvider,
+  OPENAI_TTS_MODELS,
+  OPENAI_TTS_VOICES,
+  type TtsProvider,
+  testTtsVoice,
+} from '@/core/export/tts';
 import { DEFAULT_TARGET_COLOR, TARGET_COLORS } from '@/core/screenshot/types';
 import { localStorage } from '@/lib/browser-api';
 import { UI_LANGUAGES, useLocale } from '@/lib/i18n';
 import { logger } from '@/lib/logger';
+import { type ThemePreference, useTheme } from '@/lib/theme';
 import { Button } from '@/ui/components/ui/button';
 import { Input } from '@/ui/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/components/ui/popover';
@@ -85,6 +103,7 @@ function filterChatModels(provider: string, models: string[]): string[] {
 
 export default function SettingsView({ onBack }: SettingsViewProps) {
   useLocale();
+  const { preference: themePref, setTheme } = useTheme();
   const [uiLanguage, setUiLanguage] = useState<string>(() => i18n.getPreference?.() || 'auto');
   const [provider, setProvider] = useState<string>('openai');
   const [model, setModel] = useState(AI_PROVIDERS.openai.defaultModel);
@@ -112,6 +131,19 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
   const [brandLogo, setBrandLogo] = useState<BrandLogo | null>(null);
   const [brandFooter, setBrandFooter] = useState('');
   const [brandAttribution, setBrandAttribution] = useState(true);
+  const [aiStepDescriptions, setAiStepDescriptions] = useState(true);
+  const [aiGuideMeta, setAiGuideMeta] = useState(true);
+  const [aiCustomPrompt, setAiCustomPrompt] = useState('');
+  const [captureKeyboardShortcuts, setCaptureKeyboardShortcuts] = useState(true);
+  const [captureTypedText, setCaptureTypedText] = useState(true);
+  const [recordingUiMode, setRecordingUiMode] = useState<'sidepanel' | 'floating'>('sidepanel');
+  const [ttsProvider, setTtsProvider] = useState<TtsProvider>('openai');
+  const [ttsApiKey, setTtsApiKey] = useState('');
+  const [ttsVoice, setTtsVoice] = useState('alloy');
+  const [ttsModel, setTtsModel] = useState('tts-1');
+  const [ttsBaseUrl, setTtsBaseUrl] = useState('');
+  const [ttsTesting, setTtsTesting] = useState(false);
+  const [ttsError, setTtsError] = useState<string | null>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const [blurPresets, setBlurPresets] = useState<Record<PresetKey, boolean>>({
     email: true,
@@ -133,6 +165,17 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
         'aiBaseUrl',
         'aiCustomProviders',
         'aiLanguage',
+        'aiStepDescriptions',
+        'aiGuideMeta',
+        'aiCustomPrompt',
+        'captureKeyboardShortcuts',
+        'captureTypedText',
+        'recordingUiMode',
+        'ttsProvider',
+        'ttsApiKey',
+        'ttsVoice',
+        'ttsModel',
+        'ttsBaseUrl',
         'uiLanguage',
         'blurPresets',
         'voiceProvider',
@@ -173,6 +216,26 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
           setOwnServer(true);
         }
         if (result.aiLanguage) setAiLanguage(result.aiLanguage as AILanguageCode);
+        if (result.aiStepDescriptions === false) setAiStepDescriptions(false);
+        if (result.aiGuideMeta === false) setAiGuideMeta(false);
+        if (typeof result.aiCustomPrompt === 'string') setAiCustomPrompt(result.aiCustomPrompt);
+        if (result.captureKeyboardShortcuts === false) setCaptureKeyboardShortcuts(false);
+        if (result.captureTypedText === false) setCaptureTypedText(false);
+        if (result.recordingUiMode === 'floating') setRecordingUiMode('floating');
+        const loadedTtsProvider = normalizeTtsProvider(result.ttsProvider);
+        setTtsProvider(loadedTtsProvider);
+        if (typeof result.ttsApiKey === 'string') setTtsApiKey(result.ttsApiKey);
+        setTtsVoice(
+          typeof result.ttsVoice === 'string' && result.ttsVoice.trim()
+            ? result.ttsVoice
+            : defaultTtsVoice(loadedTtsProvider),
+        );
+        setTtsModel(
+          typeof result.ttsModel === 'string' && result.ttsModel.trim()
+            ? result.ttsModel
+            : defaultTtsModel(loadedTtsProvider),
+        );
+        if (typeof result.ttsBaseUrl === 'string') setTtsBaseUrl(result.ttsBaseUrl);
         if (result.uiLanguage) setUiLanguage(result.uiLanguage as string);
         if (result.blurPresets) setBlurPresets(result.blurPresets as Record<PresetKey, boolean>);
         setVoiceProvider(normalizeVoiceProvider(result.voiceProvider));
@@ -209,6 +272,17 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
     aiBaseUrl: baseUrl,
     aiCustomProviders: customProviders,
     aiLanguage,
+    aiStepDescriptions,
+    aiGuideMeta,
+    aiCustomPrompt,
+    captureKeyboardShortcuts,
+    captureTypedText,
+    recordingUiMode,
+    ttsProvider,
+    ttsApiKey,
+    ttsVoice,
+    ttsModel,
+    ttsBaseUrl,
     blurPresets,
     voiceProvider,
     voiceApiKey,
@@ -464,6 +538,49 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
           </div>
         </div>
 
+        {/* Appearance / Theme */}
+        <div className="border border-border rounded-[10px] p-3.5 space-y-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center">
+              <Moon size={14} className="text-accent" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <span className="text-xs font-bold text-foreground block">Appearance</span>
+              <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">
+                Follow your system theme or pick Light / Dark mode.
+              </p>
+            </div>
+          </div>
+
+          <fieldset className="grid grid-cols-3 gap-1.5 border-0 p-0 m-0" aria-label="Appearance">
+            {(
+              [
+                { value: 'system', label: 'System', Icon: Monitor },
+                { value: 'light', label: 'Light', Icon: Sun },
+                { value: 'dark', label: 'Dark', Icon: Moon },
+              ] as const
+            ).map(({ value, label, Icon }) => {
+              const active = themePref === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTheme(value as ThemePreference)}
+                  className={`flex items-center justify-center gap-1.5 h-8 rounded-lg border text-[11px] font-semibold transition-colors ${
+                    active
+                      ? 'border-accent bg-secondary text-accent'
+                      : 'border-border bg-card text-muted-foreground hover:text-foreground hover:border-accent/50'
+                  }`}
+                >
+                  <Icon size={12} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </fieldset>
+        </div>
+
         <div className="border border-border rounded-[10px] p-3.5 space-y-3">
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center">
@@ -706,6 +823,71 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
               </SelectContent>
             </Select>
           </div>
+
+          <div className="pt-2.5 border-t border-border space-y-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-semibold text-foreground">Auto-generate step descriptions</div>
+                <div className="text-[10px] text-muted-foreground">
+                  Write instructions for each captured action using AI
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Auto-generate step descriptions"
+                aria-pressed={aiStepDescriptions}
+                onClick={() => setAiStepDescriptions((prev) => !prev)}
+                className={`w-9 h-5 rounded-full transition-colors relative shrink-0 ${
+                  aiStepDescriptions ? 'bg-accent' : 'bg-border'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${
+                    aiStepDescriptions ? 'translate-x-4' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-semibold text-foreground">Auto-generate guide title & summary</div>
+                <div className="text-[10px] text-muted-foreground">
+                  Name and summarize the guide when recording stops
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Auto-generate guide title & summary"
+                aria-pressed={aiGuideMeta}
+                onClick={() => setAiGuideMeta((prev) => !prev)}
+                className={`w-9 h-5 rounded-full transition-colors relative shrink-0 ${
+                  aiGuideMeta ? 'bg-accent' : 'bg-border'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${
+                    aiGuideMeta ? 'translate-x-4' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+            <div>
+              <label htmlFor="ai-custom-prompt" className="block text-[11px] font-semibold text-foreground mb-1">
+                Custom AI instructions
+              </label>
+              <textarea
+                id="ai-custom-prompt"
+                rows={2}
+                value={aiCustomPrompt}
+                onChange={(e) => setAiCustomPrompt(e.target.value)}
+                placeholder="e.g. Use formal tone, refer to our app as 'Acme Portal', keep steps under 10 words."
+                className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent resize-y"
+              />
+              <p className="mt-1 text-[10px] text-muted-foreground">
+                Applied to AI step descriptions and guide titles/summaries.
+              </p>
+            </div>
+          </div>
         </div>
 
         <div className="border border-border rounded-[10px] p-3.5 flex items-center justify-between gap-3">
@@ -924,6 +1106,279 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
           {import.meta.env.BROWSER !== 'firefox' && (
             <MicrophonePicker value={voiceMicrophoneId} onChange={setVoiceMicrophoneId} triggerClassName="h-8" />
           )}
+        </div>
+
+        <div className="border border-border rounded-[10px] p-3.5 space-y-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center">
+              <Keyboard size={14} className="text-accent" />
+            </div>
+            <span className="text-xs font-bold text-foreground">Capture Options</span>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-semibold text-foreground">Record keyboard shortcuts</div>
+              <div className="text-[10px] text-muted-foreground">
+                Capture shortcut presses like Ctrl+K outside text fields
+              </div>
+            </div>
+            <button
+              type="button"
+              aria-label="Record keyboard shortcuts"
+              aria-pressed={captureKeyboardShortcuts}
+              onClick={() => setCaptureKeyboardShortcuts((prev) => !prev)}
+              className={`w-9 h-5 rounded-full transition-colors relative shrink-0 ${
+                captureKeyboardShortcuts ? 'bg-accent' : 'bg-border'
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${
+                  captureKeyboardShortcuts ? 'translate-x-4' : 'translate-x-0'
+                }`}
+              />
+            </button>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-semibold text-foreground">Record typed text</div>
+              <div className="text-[10px] text-muted-foreground">
+                Include non-password text you type in step descriptions
+              </div>
+            </div>
+            <button
+              type="button"
+              aria-label="Record typed text"
+              aria-pressed={captureTypedText}
+              onClick={() => setCaptureTypedText((prev) => !prev)}
+              className={`w-9 h-5 rounded-full transition-colors relative shrink-0 ${
+                captureTypedText ? 'bg-accent' : 'bg-border'
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${
+                  captureTypedText ? 'translate-x-4' : 'translate-x-0'
+                }`}
+              />
+            </button>
+          </div>
+          <div className="pt-2 border-t border-border">
+            <div className="text-[11px] font-semibold text-foreground mb-1.5">Recording controls UI</div>
+            <fieldset className="grid grid-cols-2 gap-1.5 border-0 p-0 m-0" aria-label="Recording controls UI">
+              {(
+                [
+                  { value: 'sidepanel', label: 'Side Panel' },
+                  { value: 'floating', label: 'Floating Card' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={recordingUiMode === opt.value}
+                  onClick={() => setRecordingUiMode(opt.value)}
+                  className={`py-1.5 px-2 rounded-lg border text-[11px] font-medium transition-colors ${
+                    recordingUiMode === opt.value
+                      ? 'border-accent bg-secondary text-accent'
+                      : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </fieldset>
+          </div>
+        </div>
+
+        <div className="border border-border rounded-[10px] p-3.5 space-y-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center">
+              <Volume2 size={14} className="text-accent" />
+            </div>
+            <div>
+              <div className="text-xs font-bold text-foreground">Video Voice-Over (TTS)</div>
+              <div className="text-[10px] text-muted-foreground">
+                Narrate video exports with OpenAI TTS, ElevenLabs, or a custom server
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold text-foreground mb-1">Provider</label>
+            <Select
+              value={ttsProvider}
+              onValueChange={(v) => {
+                const next = normalizeTtsProvider(v);
+                setTtsProvider(next);
+                setTtsModel(defaultTtsModel(next));
+                setTtsVoice(defaultTtsVoice(next));
+                setTtsError(null);
+              }}
+            >
+              <SelectTrigger className="h-8">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="openai">OpenAI TTS</SelectItem>
+                <SelectItem value="elevenlabs">ElevenLabs</SelectItem>
+                <SelectItem value="custom">Custom OpenAI-compatible server</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {ttsProvider === 'custom' && (
+            <div>
+              <label className="block text-[11px] font-semibold text-foreground mb-1">Base URL</label>
+              <Input
+                value={ttsBaseUrl}
+                onChange={(e) => setTtsBaseUrl(e.target.value)}
+                placeholder="http://localhost:8880/v1"
+                className="h-8 text-[12px]"
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="block text-[11px] font-semibold text-foreground mb-1">
+              API Key {ttsProvider === 'custom' ? '(optional)' : ''}
+            </label>
+            <SecretInput
+              value={ttsApiKey}
+              onChange={(next) => {
+                setTtsApiKey(next);
+                setTtsError(null);
+              }}
+              placeholder={ttsProvider === 'elevenlabs' ? 'sk_...' : 'sk-...'}
+              className="h-8 text-[13px] rounded-lg border-border"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-[11px] font-semibold text-foreground mb-1">Model</label>
+              {ttsProvider === 'custom' ? (
+                <Input
+                  value={ttsModel}
+                  onChange={(e) => setTtsModel(e.target.value)}
+                  placeholder="tts-1"
+                  className="h-8 text-[12px]"
+                />
+              ) : (
+                <Select value={ttsModel} onValueChange={setTtsModel}>
+                  <SelectTrigger className="h-8">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(ttsProvider === 'elevenlabs' ? ELEVENLABS_TTS_MODELS : OPENAI_TTS_MODELS).map((m) => (
+                      <SelectItem key={m} value={m}>
+                        {m}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-foreground mb-1">Voice</label>
+              {ttsProvider === 'custom' ? (
+                <Input
+                  value={ttsVoice}
+                  onChange={(e) => setTtsVoice(e.target.value)}
+                  placeholder="alloy"
+                  className="h-8 text-[12px]"
+                />
+              ) : ttsProvider === 'elevenlabs' ? (
+                <Select value={ttsVoice} onValueChange={setTtsVoice}>
+                  <SelectTrigger className="h-8">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ELEVENLABS_DEFAULT_VOICES.map((v) => (
+                      <SelectItem key={v.id} value={v.id}>
+                        {v.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Select value={ttsVoice} onValueChange={setTtsVoice}>
+                  <SelectTrigger className="h-8">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {OPENAI_TTS_VOICES.map((v) => (
+                      <SelectItem key={v} value={v}>
+                        {v}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={
+              ttsTesting ||
+              !hasTtsConfig({
+                provider: ttsProvider,
+                apiKey: ttsApiKey,
+                baseUrl: ttsBaseUrl,
+                voice: ttsVoice,
+                model: ttsModel,
+              })
+            }
+            onClick={async () => {
+              setTtsTesting(true);
+              setTtsError(null);
+              try {
+                await testTtsVoice({
+                  provider: ttsProvider,
+                  apiKey: ttsApiKey,
+                  voice: ttsVoice,
+                  model: ttsModel,
+                  baseUrl: ttsBaseUrl,
+                });
+              } catch (err) {
+                setTtsError(err instanceof Error ? err.message : 'Voice test failed');
+              } finally {
+                setTtsTesting(false);
+              }
+            }}
+            className="w-full h-8 rounded-lg bg-card text-[11px] font-semibold"
+          >
+            <Volume2 size={12} />
+            {ttsTesting ? 'Testing voice…' : 'Test voice'}
+          </Button>
+          {ttsError && (
+            <p className="text-[10px] text-destructive leading-relaxed" role="alert">
+              {ttsError}
+            </p>
+          )}
+        </div>
+
+        <div className="border border-border rounded-[10px] p-3.5 space-y-2">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center">
+              <Keyboard size={14} className="text-accent" />
+            </div>
+            <span className="text-xs font-bold text-foreground">Keyboard Shortcuts</span>
+          </div>
+          <div className="space-y-1.5 text-[11px]">
+            {[
+              { label: 'Start / stop recording', keys: 'Alt+Shift+1' },
+              { label: 'Pause / resume recording', keys: 'Alt+Shift+2' },
+              { label: 'Capture a step now', keys: 'Alt+Shift+3' },
+            ].map((item) => (
+              <div key={item.keys} className="flex items-center justify-between py-0.5">
+                <span className="text-muted-foreground">{item.label}</span>
+                <kbd className="px-1.5 py-0.5 rounded bg-secondary border border-border font-mono text-[10px] text-foreground">
+                  {item.keys}
+                </kbd>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="border border-border rounded-[10px] p-3.5 space-y-1">

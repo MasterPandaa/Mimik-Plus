@@ -1,6 +1,6 @@
 import { loadBranding } from '@/core/export/branding';
 import { type ExportOptions, GIF_SPECS, type GifSpec, loadExportOptions } from '@/core/export/options';
-import { isBlock } from '@/core/guides/blocks';
+import { isBlock, stepNumbers } from '@/core/guides/blocks';
 import type { Guide, Screenshot, Step } from '@/core/guides/types';
 import { logger } from '@/lib/logger';
 import { composeGuideFrames, totalStepFrames } from './video-export';
@@ -92,6 +92,7 @@ export async function exportGuideAsGif(
     },
     controls,
     spec.fps,
+    stepNumbers(steps),
   );
 
   gif.finish();

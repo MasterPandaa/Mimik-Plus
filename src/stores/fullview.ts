@@ -39,6 +39,8 @@ interface FullviewStore {
   setEditing: (editing: boolean) => void;
   historyOpen: boolean;
   setHistoryOpen: (open: boolean) => void;
+  contentsOpen: boolean;
+  setContentsOpen: (open: boolean) => void;
   historyRefreshKey: number;
   bumpHistoryRefresh: () => void;
 }
@@ -72,7 +74,7 @@ export const useFullviewStore = create<FullviewStore>((set) => ({
     set((s) =>
       s.guideExportData?.guideId === guideExportData?.guideId
         ? { guideExportData }
-        : { guideExportData, editing: false, historyOpen: false, historyRefreshKey: 0 },
+        : { guideExportData, editing: false, historyOpen: false, contentsOpen: false, historyRefreshKey: 0 },
     ),
   scrollToStepId: null,
   scrollToStep: (stepId) => {
@@ -90,7 +92,11 @@ export const useFullviewStore = create<FullviewStore>((set) => ({
   historyOpen: false,
   setHistoryOpen: (historyOpen) => {
     if (historyOpen) flushFocusedField();
-    set({ historyOpen });
+    set((s) => ({ historyOpen, contentsOpen: historyOpen ? false : s.contentsOpen }));
+  },
+  contentsOpen: false,
+  setContentsOpen: (contentsOpen) => {
+    set((s) => ({ contentsOpen, historyOpen: contentsOpen ? false : s.historyOpen }));
   },
   historyRefreshKey: 0,
   bumpHistoryRefresh: () => set((s) => ({ historyRefreshKey: s.historyRefreshKey + 1 })),

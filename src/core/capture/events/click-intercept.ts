@@ -10,6 +10,7 @@ export function shouldInterceptClick(target: HTMLElement, event: MouseEvent): bo
   if (!event.isTrusted || event.shiftKey) return false;
   if (target instanceof HTMLSelectElement || target instanceof HTMLOptionElement) return false;
   if (target.isContentEditable) return false;
+  if (target.draggable || target.closest('[draggable="true"]')) return false;
   return !isTextField(target);
 }
 

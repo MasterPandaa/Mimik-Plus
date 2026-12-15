@@ -4,8 +4,29 @@ All notable changes to Mimik-plus will be documented in this file.
 
 ```mermaid
 flowchart LR
-    v11["v1.1 - v1.2<br/>Gemini & Custom AI"] --> v13["v1.3.0 - v1.3.3<br/>Live Edit, Opera & i18n"] --> v134["v1.3.4 (Latest)<br/>Pause/Resume, Custom Voice & Brand"]
+    v11["v1.1 - v1.2<br/>Gemini & Custom AI"] --> v13["v1.3.x<br/>Live Edit, Opera & Brand"] --> v17["v1.7.0 (Latest)<br/>Dark Mode, .mimik, TTS & Hardening"]
 ```
+
+## [1.7.0] - 2026-12-15
+
+### Added
+- **Dark Mode**: System, Light, and Dark theme selector in Settings with synchronous `localStorage` cache and `BroadcastChannel('mimik-ui-theme')` sync across Sidepanel, Fullview, Options, and Onboarding.
+- **Global Keyboard Shortcuts**: Registered `Alt+Shift+1` (Start/Stop Recording), `Alt+Shift+2` (Pause/Resume), and `Alt+Shift+3` (Capture Step Now) with a reference card in Settings.
+- **Discard Recording**: Stop and permanently delete an active draft recording from the Sidepanel or Floating Recording Card without opening the dashboard.
+- **Guide & Step Productivity**: Duplicate guides, duplicate individual steps, copy selected steps into a new or existing guide, edit/replace hostnames across all steps, and reorder steps from the compact **Contents** panel.
+- **Portable `.mimik` Export & Import**: Share sanitized `.mimik` archives with baked/redacted screenshots (Smart Blur permanently flattened and typed values stripped) and import them from the Library with strict schema validation.
+- **Video & GIF Step Number Badges**: Render consistent guide-wide step numbers (`N / Total`) on every screenshot frame in video and GIF exports.
+- **Custom AI Prompts & Granular AI Toggles**: Toggle AI auto-generation separately for step descriptions and guide title/summary, plus add custom AI instructions.
+- **Video Voice-Over (TTS)**: Synthesize per-step narration for video exports via OpenAI TTS, ElevenLabs, or custom OpenAI-compatible TTS servers with a **Test voice** button in Settings.
+- **Floating Recording Card**: Optional draggable on-page recording controls (Pause/Resume, Stop, Discard) as an alternative to the Side Panel.
+- **Local Voice Transcript Recovery**: Persist spoken narration transcripts locally per guide with one-click step restoration and independent transcript deletion.
+- **Capture Options**: Settings toggles to enable or disable recording keyboard shortcuts and typed text.
+
+### Fixed & Optimized
+- **Lazy Screenshot Rendering**: Render `ScreenshotView` canvases via `IntersectionObserver` (`400px` pre-load margin) to keep 30+ step guides fast and memory-light.
+- **Smart Blur Security**: Restrict click-to-peek strictly to when the Smart Blur panel is open and re-blur all peeked fields automatically on close so recording clicks never expose redacted text.
+- **Capture Hardening**: Prevent selector generation freezes on attribute-heavy inputs, preserve native drag on `draggable="true"` elements, snapshot menu/dropdown items on `pointerdown`, send right-click actions to AI, filter internal framework IDs from DOM context, and block content script injection on Chrome Web Store URLs.
+- **Guide Me Manual Input**: Focus input steps and wait for user typing (`change`, `Enter`, or `blur` after input) instead of auto-filling values.
 
 ## [1.3.4] - 2026-12-15
 

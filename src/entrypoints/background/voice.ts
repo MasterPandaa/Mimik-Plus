@@ -1,7 +1,12 @@
 import { CaptureState } from '@/core/capture/machine';
 import { hasVoiceApiKey, VOICE_KEY_SETTINGS } from '@/core/capture/voice/api-key';
 import { narrationUpdates } from '@/core/capture/voice/narration-updates';
-import { applyNarrationToSteps, findExistingStepIds, getStepsForGuide } from '@/core/guides/service';
+import {
+  appendGuideTranscript,
+  applyNarrationToSteps,
+  findExistingStepIds,
+  getStepsForGuide,
+} from '@/core/guides/service';
 import { localStorage, onMessage as onRuntimeMessage } from '@/lib/browser-api';
 import { logger } from '@/lib/logger';
 import {
@@ -271,6 +276,13 @@ async function applyNarration(guideId: string, result: VoiceResultEvent['result'
     const surviving = await findExistingStepIds(narrated);
     const updates = narrationUpdates(result, surviving);
     await applyNarrationToSteps(updates);
+    if (updates.length > 0) {
+      const now = Date.now();
+      await appendGuideTranscript(
+        guideId,
+        updates.map((u) => ({ stepId: u.stepId, text: u.description, timestamp: now })),
+      ).catch((err) => logger.warn('voice: failed to persist local transcript', err));
+    }
     const narratedIds = updates.map((update) => update.stepId);
     discardDeferred(guideId, narratedIds);
     recordNarrated(guideId, narratedIds);

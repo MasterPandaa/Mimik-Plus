@@ -40,18 +40,24 @@ export function freezeRect(el: Element): FrozenRect {
  * to prevent css-selector-generator from logging console warnings that Chrome reports
  * as extension errors. If a shadow host is present, we chain the host and inner selectors (e.g. 'host >>> inner').
  */
+const SELECTOR_OPTIONS = {
+  selectors: ['id', 'class', 'tag', 'nthchild'] as ('id' | 'class' | 'tag' | 'nthchild')[],
+  maxCombinations: 50,
+  maxCandidates: 50,
+};
+
 export function generateCssSelector(el: HTMLElement): string {
   try {
     const rootNode = el.getRootNode?.();
     if (typeof ShadowRoot !== 'undefined' && rootNode instanceof ShadowRoot && rootNode.host) {
       const host = rootNode.host as HTMLElement;
       const hostSelector = generateCssSelector(host);
-      const innerSelector = getCssSelector(el, { root: rootNode });
+      const innerSelector = getCssSelector(el, { ...SELECTOR_OPTIONS, root: rootNode });
       return `${hostSelector} >>> ${innerSelector}`;
     }
 
     const root = (rootNode as ParentNode) || document;
-    return getCssSelector(el, { root });
+    return getCssSelector(el, { ...SELECTOR_OPTIONS, root });
   } catch {
     return el.tagName?.toLowerCase() ?? 'unknown';
   }

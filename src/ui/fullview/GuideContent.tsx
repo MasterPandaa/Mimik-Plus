@@ -1,15 +1,18 @@
-import { History, Loader2, Play, Sparkles } from 'lucide-react';
+import { CopyPlus, FileAudio, History, Loader2, Pencil, Play, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TypeAnimation } from 'react-type-animation';
 import { i18n } from '#imports';
 import { startInsertRecording } from '@/core/capture/start-insert-recording';
 import { actionSteps } from '@/core/guides/blocks';
 import {
+  clearGuideTranscript,
   createSnapshot,
   deleteStep,
+  duplicateGuide,
   getGuide,
   getScreenshotsForSteps,
   onGuidesChanged,
+  replaceGuideHost,
   updateGuideDescription,
   updateGuideTitle,
   updateStepDescription,
@@ -22,14 +25,19 @@ import { logger } from '@/lib/logger';
 import { sendMessage } from '@/lib/messaging';
 import { formatDate, getMostCommonDomain } from '@/lib/utils';
 import { useFullview } from '@/stores/fullview';
+import { Button } from '@/ui/components/ui/button';
+import { Input } from '@/ui/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/ui/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/ui/components/ui/tooltip';
 import AnnotationEditor from '@/ui/shared/AnnotationEditor';
 import { useAskAi } from '@/ui/shared/AskAi';
 import FaviconImg from '@/ui/shared/FaviconImg';
 import { guideDescriptionErrorMessage } from '@/ui/shared/guide-description-error';
 import Toast from '@/ui/shared/Toast';
+import ContentsPanel from './components/ContentsPanel';
 import GuideStepList from './components/GuideStepList';
 import VersionHistoryPanel from './components/VersionHistoryPanel';
+import { navigate } from './router';
 
 interface GuideContentProps {
   guideId: string;
@@ -70,10 +78,13 @@ export default function GuideContent({ guideId, initialStepId, initialTool }: Gu
     setGuideStepCount,
     setGuideExportData,
     scrollToStep,
+    activeStepId,
     editing,
     setEditing,
     historyOpen,
     setHistoryOpen,
+    contentsOpen,
+    setContentsOpen,
     historyRefreshKey,
     bumpHistoryRefresh,
   } = useFullview((s) => ({
@@ -81,10 +92,13 @@ export default function GuideContent({ guideId, initialStepId, initialTool }: Gu
     setGuideStepCount: s.setGuideStepCount,
     setGuideExportData: s.setGuideExportData,
     scrollToStep: s.scrollToStep,
+    activeStepId: s.activeStepId,
     editing: s.editing,
     setEditing: s.setEditing,
     historyOpen: s.historyOpen,
     setHistoryOpen: s.setHistoryOpen,
+    contentsOpen: s.contentsOpen,
+    setContentsOpen: s.setContentsOpen,
     historyRefreshKey: s.historyRefreshKey,
     bumpHistoryRefresh: s.bumpHistoryRefresh,
   }));
@@ -103,6 +117,8 @@ export default function GuideContent({ guideId, initialStepId, initialTool }: Gu
   const [descriptionError, setDescriptionError] = useState<string | null>(null);
   const [generatingTitle, setGeneratingTitle] = useState(false);
   const [aiBusySteps, setAiBusySteps] = useState<ReadonlySet<string>>(new Set());
+  const [hostPopoverOpen, setHostPopoverOpen] = useState(false);
+  const [nextHost, setNextHost] = useState('');
   const [aiBusyAll, setAiBusyAll] = useState(false);
   const [stepAiNotice, setStepAiNotice] = useState<string | null>(null);
   const titleRef = useRef('');
@@ -390,8 +406,8 @@ export default function GuideContent({ guideId, initialStepId, initialTool }: Gu
         />
       )}
 
-      <div className={historyOpen ? 'flex items-start gap-6' : ''}>
-        <div className={historyOpen ? 'flex-1 min-w-0' : ''}>
+      <div className={historyOpen || contentsOpen ? 'flex items-start gap-6' : ''}>
+        <div className={historyOpen || contentsOpen ? 'flex-1 min-w-0' : ''}>
           {preview && (
             <div className="flex items-center gap-2 rounded-lg bg-secondary border border-border px-4 py-3 mb-4">
               <History size={15} className="text-accent shrink-0" />
@@ -564,7 +580,125 @@ export default function GuideContent({ guideId, initialStepId, initialTool }: Gu
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground bg-card border border-border pl-1.5 pr-2.5 py-0.5 rounded-full">
                 <FaviconImg domain={domain} size={14} className="rounded-full" />
                 {domain}
+                {editing && !preview && (
+                  <Popover
+                    open={hostPopoverOpen}
+                    onOpenChange={(open) => {
+                      setHostPopoverOpen(open);
+                      if (open) setNextHost(domain);
+                    }}
+                  >
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="Edit host"
+                        className="ml-0.5 p-0.5 rounded hover:text-accent transition-colors"
+                      >
+                        <Pencil size={10} />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent align="start" className="w-64 p-3 space-y-2">
+                      <p className="text-[11px] font-semibold text-foreground">Replace host across steps</p>
+                      <Input
+                        value={nextHost}
+                        onChange={(e) => setNextHost(e.target.value)}
+                        placeholder="app.example.com"
+                        className="h-8 text-[12px]"
+                      />
+                      <div className="flex justify-end gap-1.5">
+                        <Button variant="ghost" size="sm" onClick={() => setHostPopoverOpen(false)}>
+                          {i18n.t('common.cancel')}
+                        </Button>
+                        <Button
+                          size="sm"
+                          disabled={!nextHost.trim() || nextHost.trim() === domain}
+                          onClick={async () => {
+                            try {
+                              if (await createSnapshot(guideId)) bumpHistoryRefresh();
+                            } catch (err) {
+                              logger.error('Snapshot before host edit failed', err);
+                            }
+                            const count = await replaceGuideHost(guideId, domain, nextHost);
+                            setHostPopoverOpen(false);
+                            if (count > 0) {
+                              setStepAiNotice(`Updated host on ${count} step${count === 1 ? '' : 's'}`);
+                              await loadGuide();
+                            }
+                          }}
+                        >
+                          {i18n.t('common.save')}
+                        </Button>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                )}
               </span>
+            )}
+            {!preview && (
+              <button
+                type="button"
+                onClick={async () => {
+                  const copy = await duplicateGuide(guideId);
+                  if (copy) navigate({ page: 'guide', guideId: copy.id });
+                }}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground bg-card border border-border hover:border-accent hover:text-accent px-2.5 py-0.5 rounded-full transition-colors"
+              >
+                <CopyPlus size={11} />
+                Duplicate
+              </button>
+            )}
+            {!preview && data.guide.voiceTranscript && data.guide.voiceTranscript.length > 0 && (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground bg-card border border-border hover:border-accent hover:text-accent px-2.5 py-0.5 rounded-full transition-colors"
+                  >
+                    <FileAudio size={11} />
+                    Transcript ({data.guide.voiceTranscript.length})
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-80 p-3 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-foreground">Voice Transcript</span>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await clearGuideTranscript(guideId);
+                        await loadGuide();
+                      }}
+                      className="inline-flex items-center gap-1 text-[10px] font-medium text-destructive hover:underline"
+                    >
+                      <Trash2 size={11} />
+                      Delete transcript
+                    </button>
+                  </div>
+                  <div className="max-h-56 overflow-y-auto space-y-2 pr-1">
+                    {data.guide.voiceTranscript.map((entry) => (
+                      <div
+                        key={`${entry.timestamp}-${entry.stepId ?? entry.text}`}
+                        className="rounded-lg border border-border bg-secondary/40 p-2 text-[11px] space-y-1"
+                      >
+                        <p className="text-foreground leading-snug">{entry.text}</p>
+                        {entry.stepId && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await updateStepDescription(entry.stepId!, entry.text);
+                              setStepAiNotice('Restored spoken text to step');
+                              await loadGuide();
+                            }}
+                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-accent hover:underline"
+                          >
+                            <RotateCcw size={10} />
+                            Restore to step
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
             )}
             {editing && !preview && hasApiKey && viewSteps.length > 0 && (
               <button
@@ -614,6 +748,19 @@ export default function GuideContent({ guideId, initialStepId, initialTool }: Gu
             }}
           />
         </div>
+
+        {contentsOpen && (
+          <ContentsPanel
+            guideId={guideId}
+            steps={viewSteps}
+            activeStepId={activeStepId}
+            canReorder={editing && preview === null}
+            onSelectStep={scrollToStep}
+            onReorder={(newSteps) => setData((prev) => (prev ? { ...prev, steps: newSteps } : prev))}
+            onSnapshotCreated={bumpHistoryRefresh}
+            onClose={() => setContentsOpen(false)}
+          />
+        )}
 
         {historyOpen && (
           <VersionHistoryPanel

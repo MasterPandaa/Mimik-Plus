@@ -1,4 +1,12 @@
-import { ArrowDownWideNarrow, ChevronDown, ChevronLeft, ChevronRight, LayoutGrid, LayoutList } from 'lucide-react';
+import {
+  ArrowDownWideNarrow,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+  LayoutList,
+  Upload,
+} from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { i18n } from '#imports';
 import {
@@ -19,6 +27,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/ui/components/ui/tool
 import ConfirmDeleteModal from './components/ConfirmDeleteModal';
 import GuideGridView from './components/GuideGridView';
 import GuideListView from './components/GuideListView';
+import { navigate } from './router';
 
 interface LibraryContentProps {
   category: 'all' | 'starred' | 'trash';
@@ -165,7 +174,10 @@ export default function LibraryContent({ category }: LibraryContentProps) {
   const [sortOpen, setSortOpen] = useState(false);
   const [page, setPage] = useState(0);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
   const sortRef = useRef<HTMLDivElement>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
 
   const allGuidesRef = useRef<Guide[]>([]);
 
@@ -283,11 +295,49 @@ export default function LibraryContent({ category }: LibraryContentProps) {
     await loadGuides();
   };
 
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImporting(true);
+    setImportError(null);
+    try {
+      const { importMimikArchive } = await import('@/core/export/mimik-archive');
+      const imported = await importMimikArchive(await file.text());
+      await loadGuides();
+      navigate({ page: 'guide', guideId: imported.id });
+    } catch (err) {
+      setImportError(err instanceof Error ? err.message : 'Failed to import .mimik file');
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const showPagination = !loading && allGuidesRef.current.length > PAGE_SIZE;
 
   return (
     <div>
       <div className="flex items-center justify-end gap-2 mb-4">
+        {category !== 'trash' && (
+          <>
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".mimik,application/json"
+              className="hidden"
+              onChange={handleImportFile}
+            />
+            <button
+              type="button"
+              disabled={importing}
+              onClick={() => importInputRef.current?.click()}
+              className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground px-3 py-1.5 rounded-lg border border-border bg-card hover:border-violet hover:text-purple transition-colors disabled:opacity-50"
+            >
+              <Upload size={13} />
+              {importing ? 'Importing…' : 'Import .mimik'}
+            </button>
+          </>
+        )}
         <div ref={sortRef} className="relative">
           <button
             onClick={() => setSortOpen(!sortOpen)}
@@ -329,6 +379,15 @@ export default function LibraryContent({ category }: LibraryContentProps) {
           </TooltipContent>
         </Tooltip>
       </div>
+
+      {importError && (
+        <div className="mb-4 flex items-center justify-between gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+          <span>{importError}</span>
+          <button type="button" onClick={() => setImportError(null)} className="underline">
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {loading ? (
         <p className="text-sm py-12 text-center text-purple">{i18n.t('common_loading')}</p>

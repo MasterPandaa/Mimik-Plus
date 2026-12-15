@@ -39,6 +39,29 @@
   --color-success: #059669;
 }
 
+.dark {
+  --color-background: #0B0D18;
+  --color-foreground: #F1F5F9;
+  --color-card: #121526;
+  --color-card-foreground: #F1F5F9;
+  --color-popover: #161A2E;
+  --color-popover-foreground: #F1F5F9;
+  --color-primary: #6366F1;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #1B2038;
+  --color-secondary-foreground: #E2E8F0;
+  --color-muted: #1B2038;
+  --color-muted-foreground: #94A3B8;
+  --color-accent: #818CF8;
+  --color-accent-foreground: #0F1222;
+  --color-destructive: #EF4444;
+  --color-destructive-foreground: #FFFFFF;
+  --color-border: #282F4E;
+  --color-input: #282F4E;
+  --color-ring: #818CF8;
+  --color-success: #10B981;
+}
+
 body {
   font-family: "Poppins", sans-serif;
 }

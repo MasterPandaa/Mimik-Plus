@@ -17,6 +17,8 @@ export function buildFallbackDescription(action: string, meta: ElementMeta): str
   }
 
   switch (action) {
+    case 'rightclick':
+      return `Right-click ${target}`;
     case 'click':
     case 'auxclick':
       if (meta.tag === 'input' && meta.inputType === 'checkbox') return i18n.t('steps.toggleCheckbox', [target]);
